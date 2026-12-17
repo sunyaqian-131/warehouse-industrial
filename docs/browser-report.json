@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "equipmentViews": 30,
+  "errors": [],
+  "modelFileRequests": 0,
+  "checks": [
+    "All code-created equipment displayed",
+    "Fork extension control",
+    "Crane travel",
+    "Pause",
+    "Reset",
+    "No external model loading"
+  ]
+}

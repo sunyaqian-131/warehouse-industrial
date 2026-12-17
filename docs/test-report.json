@@ -1,0 +1,343 @@
+{
+  "passed": true,
+  "checks": [
+    "All factories return THREE.Group",
+    "All mesh vertices finite",
+    "Finite nonzero world bounds",
+    "Pallet dimensions configurable",
+    "Fork three-stage positive/negative travel",
+    "Crane limits and retract interlock",
+    "Pause",
+    "336 unique storage locations",
+    "Sequential motion completes",
+    "Two-strand chain conveyor with synchronized links",
+    "Two distinct lift transfer stations aligned with their infeed conveyors",
+    "Conveyor and transfer movement",
+    "15m/20m configurations",
+    "All reference equipment laid out with separated bounds",
+    "Scene lift animation and reset",
+    "Safe disposal"
+  ],
+  "models": [
+    {
+      "name": "createBeltConveyor",
+      "meshes": 2,
+      "triangles": 1000,
+      "sizeMetres": [
+        3.2119998931884766,
+        0.8700000039935112,
+        1.0845800042152405
+      ]
+    },
+    {
+      "name": "createCarrierAgv",
+      "meshes": 23,
+      "triangles": 2820,
+      "sizeMetres": [
+        1.4796799999999999,
+        0.5199999796748161,
+        1.0579999685287476
+      ]
+    },
+    {
+      "name": "createChainConveyor",
+      "meshes": 22,
+      "triangles": 79784,
+      "sizeMetres": [
+        3.5999999046325684,
+        0.563938944868593,
+        1.415593450665474
+      ]
+    },
+    {
+      "name": "createChainLiftTransfer",
+      "meshes": 16,
+      "triangles": 2952,
+      "sizeMetres": [
+        1.600000023841858,
+        0.8009999955251813,
+        2.1859999895095825
+      ]
+    },
+    {
+      "name": "createDoubleDeepFork",
+      "meshes": 8,
+      "triangles": 3188,
+      "sizeMetres": [
+        1.100000023841858,
+        0.3304999992251396,
+        1.2000000476837158
+      ]
+    },
+    {
+      "name": "createDoubleDeepRack",
+      "meshes": 4,
+      "triangles": 18788,
+      "sizeMetres": [
+        17.049999237060547,
+        17.999999999664723,
+        2.309999942779541
+      ]
+    },
+    {
+      "name": "createDoubleMastStacker",
+      "meshes": 17,
+      "triangles": 9372,
+      "sizeMetres": [
+        2.950000047683716,
+        18.310050189495087,
+        1.3700000047683716
+      ]
+    },
+    {
+      "name": "createDualChainConveyor",
+      "meshes": 22,
+      "triangles": 79784,
+      "sizeMetres": [
+        3.5999999046325684,
+        0.563938944868593,
+        1.415593450665474
+      ]
+    },
+    {
+      "name": "createForkliftAgv",
+      "meshes": 20,
+      "triangles": 2564,
+      "sizeMetres": [
+        2.1220000052452086,
+        2.440000056684017,
+        0.9200000166893005
+      ]
+    },
+    {
+      "name": "createFourWayShuttle",
+      "meshes": 15,
+      "triangles": 2664,
+      "sizeMetres": [
+        1.183169188079071,
+        0.18270000498159789,
+        1.0598700046539307
+      ]
+    },
+    {
+      "name": "createGoodsLift",
+      "meshes": 5,
+      "triangles": 1612,
+      "sizeMetres": [
+        2.6637999415397644,
+        4.600499904889148,
+        1.768399953842163
+      ]
+    },
+    {
+      "name": "createGroundRail",
+      "meshes": 3,
+      "triangles": 6756,
+      "sizeMetres": [
+        24,
+        0.4000000055134296,
+        0.4000000059604645
+      ]
+    },
+    {
+      "name": "createHeavyDutyAgv",
+      "meshes": 29,
+      "triangles": 2848,
+      "sizeMetres": [
+        3.4296799999999994,
+        0.5130000040233135,
+        1.9579999446868896
+      ]
+    },
+    {
+      "name": "createLiftAgv",
+      "meshes": 23,
+      "triangles": 2456,
+      "sizeMetres": [
+        1.08968,
+        0.5320000081658364,
+        0.8880000114440918
+      ]
+    },
+    {
+      "name": "createLiftTransfer",
+      "meshes": 16,
+      "triangles": 2952,
+      "sizeMetres": [
+        1.600000023841858,
+        0.8009999955251813,
+        2.1859999895095825
+      ]
+    },
+    {
+      "name": "createLoadCarriage",
+      "meshes": 3,
+      "triangles": 1228,
+      "sizeMetres": [
+        2.0799999237060547,
+        0.7849999945610762,
+        1.149999976158142
+      ]
+    },
+    {
+      "name": "createPallet",
+      "meshes": 1,
+      "triangles": 240,
+      "sizeMetres": [
+        1.2000000476837158,
+        0.1500000060647726,
+        1
+      ]
+    },
+    {
+      "name": "createPalletShuttle",
+      "meshes": 7,
+      "triangles": 2468,
+      "sizeMetres": [
+        1.1661999916031958,
+        0.18923999121904367,
+        1.0531619787216187
+      ]
+    },
+    {
+      "name": "createPoweredRollerConveyor",
+      "meshes": 6,
+      "triangles": 4260,
+      "sizeMetres": [
+        3.5999999046325684,
+        0.8009999992504716,
+        2.036000072956085
+      ]
+    },
+    {
+      "name": "createRailGuidedVehicle",
+      "meshes": 10,
+      "triangles": 3152,
+      "sizeMetres": [
+        3.503000020980835,
+        0.5210999888926744,
+        1.2999999523162842
+      ]
+    },
+    {
+      "name": "createReciprocatingLift",
+      "meshes": 5,
+      "triangles": 1420,
+      "sizeMetres": [
+        1.6010000109672546,
+        5.500500000256579,
+        1.482800006866455
+      ]
+    },
+    {
+      "name": "createRobotPalletizer",
+      "meshes": 10,
+      "triangles": 3436,
+      "sizeMetres": [
+        3.1979999864101405,
+        2.5502500433921815,
+        2.668999998807907
+      ]
+    },
+    {
+      "name": "createRollerLiftTransfer",
+      "meshes": 28,
+      "triangles": 44064,
+      "sizeMetres": [
+        1.6563200110673906,
+        0.8584217394023246,
+        1.8414223968982697
+      ]
+    },
+    {
+      "name": "createSingleMastStacker",
+      "meshes": 11,
+      "triangles": 1396,
+      "sizeMetres": [
+        3.134999906539917,
+        9.334199900627137,
+        1.1885000169277191
+      ]
+    },
+    {
+      "name": "createSteelPlatform",
+      "meshes": 3,
+      "triangles": 3460,
+      "sizeMetres": [
+        10.549386501312256,
+        4.1021560004446656,
+        3.0999999046325684
+      ]
+    },
+    {
+      "name": "createTopRail",
+      "meshes": 1,
+      "triangles": 164,
+      "sizeMetres": [
+        24,
+        18.610000609904528,
+        2.549999952316284
+      ]
+    },
+    {
+      "name": "createToteRobot",
+      "meshes": 15,
+      "triangles": 2312,
+      "sizeMetres": [
+        0.9937200095716119,
+        4.117149826812744,
+        0.8700000047683716
+      ]
+    },
+    {
+      "name": "createToteStacker",
+      "meshes": 15,
+      "triangles": 1360,
+      "sizeMetres": [
+        2.7528000168800353,
+        5.763199801445007,
+        0.9124000072479248
+      ]
+    },
+    {
+      "name": "createTuggerAgv",
+      "meshes": 25,
+      "triangles": 2560,
+      "sizeMetres": [
+        1.8248400143051149,
+        0.7099999951124191,
+        0.8479999899864197
+      ]
+    },
+    {
+      "name": "createUnderRideAgv",
+      "meshes": 32,
+      "triangles": 29846,
+      "sizeMetres": [
+        1.0149999912828207,
+        0.27000001072883606,
+        1.0160000324249268
+      ]
+    },
+    {
+      "name": "createUnderRideAmr",
+      "meshes": 30,
+      "triangles": 2816,
+      "sizeMetres": [
+        1.04968,
+        0.31500000330805783,
+        0.7879999876022339
+      ]
+    },
+    {
+      "name": "createWarehouseScene",
+      "meshes": 164,
+      "triangles": 255070,
+      "sizeMetres": [
+        42.6515998840332,
+        18.83000061184168,
+        27.29800033569336
+      ]
+    }
+  ]
+}

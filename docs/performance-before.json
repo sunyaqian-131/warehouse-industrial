@@ -1,0 +1,15 @@
+{
+  "environment": "Headless Chrome / SwiftShader software rasterizer; not target-machine FPS",
+  "viewport": [
+    960,
+    640
+  ],
+  "createMs": 186.40000000037253,
+  "meshes": 780,
+  "drawCalls": 780,
+  "triangles": 50752,
+  "geometries": 164,
+  "frameMsMedian": 71.70000000018626,
+  "frameMsP95": 73,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

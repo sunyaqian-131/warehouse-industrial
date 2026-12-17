@@ -1,0 +1,22 @@
+{
+  "name": "warehouse-code-models",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "node tests/models.test.js && node tests/platform-surfaces.test.js && node tests/under-ride-agv.test.js && node tests/vehicles.test.js",
+    "build:agv": "node scripts/build-under-ride-agv.mjs",
+    "build:offline": "npm run build && node scripts/build-offline-preview.mjs"
+  },
+  "dependencies": {
+    "three": "0.182.0",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.3",
+    "playwright": "1.57.0",
+    "vite": "7.3.8"
+  }
+}

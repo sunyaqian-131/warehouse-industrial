@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+const base=new URL('../dist/',import.meta.url);
+let html=await fs.readFile(new URL('index.html',base),'utf8');
+const script=html.match(/<script[^>]*src="\.\/([^\"]+)"[^>]*><\/script>/);
+const style=html.match(/<link[^>]*href="\.\/([^\"]+\.css)"[^>]*>/);
+if(!script||!style)throw new Error('Missing production script or stylesheet');
+const js=await fs.readFile(new URL(script[1],base),'utf8');
+const css=await fs.readFile(new URL(style[1],base),'utf8');
+html=html.replace(script[0],()=>`<script type="module">${js.replace(/<\/script/gi,'<\\/script')}</script>`).replace(style[0],()=>`<style>${css}</style>`);
+await fs.writeFile(new URL('../工业设备精细版.html',import.meta.url),html);
+console.log('Updated offline preview');

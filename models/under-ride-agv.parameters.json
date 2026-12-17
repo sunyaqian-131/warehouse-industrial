@@ -1,0 +1,14 @@
+{
+  "length": 0.99,
+  "width": 0.99,
+  "height": 0.27,
+  "cornerRadius": 0.225,
+  "groundClearance": 0.018,
+  "wheelDiameter": 0.225,
+  "wheelWidth": 0.055,
+  "wheelTrack": 0.921,
+  "wheelBase": 0.62,
+  "loadPlateDiameter": 0.88,
+  "centerHoleDiameter": 0.198,
+  "recessDepth": 0.045
+}

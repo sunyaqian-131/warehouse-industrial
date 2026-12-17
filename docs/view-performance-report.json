@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "active": {
+    "renderedFrames": 4,
+    "drawCalls": 133,
+    "renderMs": 702.3999999910593,
+    "pixelRatio": 1.5,
+    "near": 1.1784575382210973,
+    "far": 125.27457019734639,
+    "geometries": 129
+  },
+  "zoom": {
+    "renderedFrames": 10,
+    "drawCalls": 133,
+    "renderMs": 1.300000011920929,
+    "pixelRatio": 1.5,
+    "near": 1.1784575382210973,
+    "far": 117.42002036595775,
+    "geometries": 129
+  },
+  "platformClose": {
+    "renderedFrames": 73,
+    "drawCalls": 3,
+    "renderMs": 0.3999999910593033,
+    "pixelRatio": 1.5,
+    "near": 0.1955954149192603,
+    "far": 21.872876041806457,
+    "geometries": 3
+  },
+  "gpuGeometriesAcrossSwitches": [
+    129,
+    129,
+    129
+  ],
+  "checks": [
+    "Draw calls <150",
+    "DPR pixel budget",
+    "Tight clipping range during zoom",
+    "No idle rendering",
+    "Interaction wakes rendering",
+    "Stable geometry memory across switches",
+    "Offscreen suspension and resume",
+    "Steep orbit and repeated wheel zoom on platform"
+  ],
+  "errors": []
+}

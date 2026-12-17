@@ -1,0 +1,92 @@
+{
+  "ratedLoadKg": 1000,
+  "pallet": {
+    "width": 1.2,
+    "depth": 1,
+    "height": 0.15,
+    "provisional": true
+  },
+  "rack": {
+    "height": 18,
+    "bays": 6,
+    "bayPitch": 2.8,
+    "levels": 7,
+    "firstLevel": 1.2,
+    "levelPitch": 2.5,
+    "depthPitch": 1.2,
+    "frontFace": 1.35,
+    "upright": 0.1,
+    "beamHeight": 0.14
+  },
+  "topRail": {
+    "length": 24,
+    "height": 18.35,
+    "leg": 0.1,
+    "thickness": 0.01,
+    "includeSupports": true
+  },
+  "groundRail": {
+    "length": 24,
+    "height": 0.10795,
+    "headWidth": 0.06033,
+    "baseWidth": 0.10795,
+    "web": 0.0123,
+    "baseY": 0.04,
+    "nominalKgPerM": 30
+  },
+  "fork": {
+    "stageLength": 1.2,
+    "stageStroke": 1.05,
+    "pairSpacing": 0.5,
+    "palletHeight": 0.15,
+    "palletBottomY": 0.3
+  },
+  "carriage": {
+    "width": 1.65,
+    "depth": 1.15,
+    "includeFork": false
+  },
+  "crane": {
+    "height": 18.35,
+    "mastSpacing": 2.3,
+    "initialX": 6.9,
+    "initialLift": 2.1,
+    "travelMin": 2,
+    "travelMax": 22,
+    "liftMin": 0.7,
+    "liftMax": 16.1,
+    "travelSpeed": 1.5,
+    "liftSpeed": 0.65,
+    "forkSpeed": 0.6
+  },
+  "chain": {
+    "length": 3.6,
+    "width": 1.45,
+    "height": 0.8,
+    "chainSpacing": 0.8,
+    "speed": 0.3
+  },
+  "roller": {
+    "length": 3.6,
+    "width": 1.45,
+    "height": 0.8,
+    "radius": 0.05,
+    "pitch": 0.18,
+    "speed": 0.3
+  },
+  "transfer": {
+    "length": 1.6,
+    "width": 1.6,
+    "height": 0.8,
+    "stroke": 0.12,
+    "speed": 0.3
+  },
+  "platform": {
+    "width": 6,
+    "depth": 3,
+    "height": 3,
+    "guardHeight": 1.1,
+    "stairRun": 4.5,
+    "stairWidth": 1
+  }
+}
