@@ -91,11 +91,11 @@
     },
     {
       "name": "createFourWayShuttle",
-      "meshes": 19,
-      "triangles": 9880,
+      "meshes": 16,
+      "triangles": 5792,
       "sizeMetres": [
-        1.234000027179718,
-        0.1720999926328659,
+        1.2325000442937017,
+        0.17000000178813934,
         1.047200083732605
       ]
     },
@@ -122,10 +122,10 @@
     {
       "name": "createHeavyDutyAgv",
       "meshes": 20,
-      "triangles": 8676,
+      "triangles": 4828,
       "sizeMetres": [
         3.885999917984009,
-        0.6927999893426895,
+        0.6900000034868716,
         1.8650000095367432
       ]
     },
@@ -231,12 +231,12 @@
     },
     {
       "name": "createSingleMastStacker",
-      "meshes": 11,
-      "triangles": 1396,
+      "meshes": 15,
+      "triangles": 2676,
       "sizeMetres": [
-        3.134999906539917,
-        9.334199900627137,
-        1.1885000169277191
+        2.8702900409698486,
+        9.392999624367803,
+        2.1783499717712402
       ]
     },
     {
@@ -262,11 +262,11 @@
     {
       "name": "createToteRobot",
       "meshes": 11,
-      "triangles": 8177,
+      "triangles": 6432,
       "sizeMetres": [
         1.5199999809265137,
         3.950000113703866,
-        0.9300000256299972
+        0.9274999982118606
       ]
     },
     {
@@ -280,11 +280,21 @@
       ]
     },
     {
-      "name": "createWarehouseScene",
-      "meshes": 194,
-      "triangles": 253819,
+      "name": "createUnderRideAmr",
+      "meshes": 14,
+      "triangles": 15258,
       "sizeMetres": [
-        41.37120056152344,
+        1.100000023841858,
+        0.28200000000000003,
+        0.8600000143051147
+      ]
+    },
+    {
+      "name": "createWarehouseScene",
+      "meshes": 206,
+      "triangles": 260676,
+      "sizeMetres": [
+        41.36970138549805,
         18.83000061184168,
         23.31999969482422
       ]

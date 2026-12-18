@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "test": "node tests/models.test.js && node tests/platform-surfaces.test.js && node tests/under-ride-agv.test.js && node tests/vehicles.test.js",
+    "test": "node tests/models.test.js && node tests/platform-surfaces.test.js && node tests/under-ride-agv.test.js && node tests/vehicles.test.js && node tests/under-ride-amr.test.js",
+    "build:amr": "node scripts/build-under-ride-agv.mjs --amr",
     "build:shuttle": "node scripts/build-under-ride-agv.mjs --shuttle",
     "build:truck": "node scripts/build-under-ride-agv.mjs --truck",
     "build:heavy": "node scripts/build-under-ride-agv.mjs --heavy",

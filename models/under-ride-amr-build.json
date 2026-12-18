@@ -1,0 +1,23 @@
+{
+  "blender": "4.5.3 LTS",
+  "triangles": 15002,
+  "draws": 30,
+  "parameters": {
+    "length": 1.04,
+    "width": 0.82,
+    "baseHeight": 0.205,
+    "groundClearance": 0.018,
+    "wheelDiameter": 0.168,
+    "wheelWidth": 0.046,
+    "wheelTrack": 0.75,
+    "wheelBase": 0.58,
+    "plateLength": 1.1,
+    "plateWidth": 0.86,
+    "plateHeight": 0.26,
+    "plateThickness": 0.022,
+    "plateRadius": 0.12,
+    "stroke": 0.08,
+    "liftSpeed": 0.045,
+    "rotationSpeed": 0.65
+  }
+}

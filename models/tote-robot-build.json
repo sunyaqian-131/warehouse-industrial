@@ -1,7 +1,7 @@
 {
   "blender": "4.5.3 LTS",
-  "triangles": 6125,
-  "draws": 21,
+  "triangles": 4572,
+  "draws": 16,
   "parameters": {
     "length": 1.52,
     "width": 0.9,

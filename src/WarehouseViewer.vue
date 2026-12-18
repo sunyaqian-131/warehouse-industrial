@@ -21,9 +21,10 @@
   </select>
  </label>
  <label v-if="fork">{{model?.goToShelf?'取箱臂伸出':'货叉伸出'}} · {{state.fork.toFixed(2)}} m<input aria-label="货叉" type="range" :min="fork.minExtension ?? -fork.maxExtension" :max="fork.maxExtension" :step="model?.goToShelf ? .01 : .05" :value="state.fork" @input="extend"/></label>
+ <label v-if="model?.setRotation">顶板旋转 · {{plateAngle.toFixed(0)}}°<input aria-label="顶板旋转" type="range" min="-180" max="180" step="5" :value="plateAngle" @input="rotatePlate"/></label>
  <div class="buttons"><button @click="demo" :disabled="!model?.demo">顺序演示</button><button @click="paused=!paused">{{paused?'继续':'暂停'}}</button><button @click="reset">复位</button><button @click="fit">适配视角</button></div>
- <label v-if="model?.setStatus">灯光状态<select v-model="shuttleLight" @change="model.setStatus($event.target.value);invalidate()"><option value="idle">白色 · 待机</option><option value="running">绿色 · 运行</option><option value="fault">红色 · 故障</option></select></label>
- <label v-if="!model?.goToShelf && !model?.setStatus && selected!=='lift-agv'" class="check"><input type="checkbox" v-model="running"/> 输送演示</label><button v-if="model?.setLift && !model?.goToShelf" @click="toggleLift">顶升 / 回落</button>
+ <label v-if="model?.setStatus">灯光状态<select v-model="shuttleLight" @change="model.setStatus($event.target.value);invalidate()"><option value="idle">白色 · 待机</option><option value="running">{{selected==='lift-agv'?'绿 / 琥珀 · 运行':'绿色 · 运行'}}</option><option value="fault">红色 · 故障</option></select></label>
+ <label v-if="!model?.goToShelf && !model?.setStatus && selected!=='lift-agv' && !model?.setRotation" class="check"><input type="checkbox" v-model="running"/> 输送演示</label><button v-if="model?.setLift && !model?.goToShelf" @click="toggleLift">顶升 / 回落</button>
  <p class="status">{{status}}</p><div class="note"><b>工程可视化 · 尺寸可配置</b><p>默认架高18米、单托载荷需求1000kg。托盘1200×1000×150mm，尺寸及结构暂定。未做制造与承载校核。</p></div><p class="stats">{{stats}} 个三角面</p>
  </aside></main>
 </template>
@@ -31,7 +32,7 @@
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {setFinishes} from './finishes.js';
-const dark=ref(false),shuttleLight=ref('idle');
+const dark=ref(false),shuttleLight=ref('idle'),plateAngle=ref(0);
 function applyTheme(){
  if(!scene) return;
  scene.background.setHex(dark.value?0x111e2b:0xf1f3f5);
@@ -70,7 +71,7 @@ function prepareOverview(obj){
  }
  for(const parent of parents){
    const originals=parent.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&
-     o.material.isMeshStandardMaterial&&!o.material.transparent&&!o.userData.dynamic);
+     o.material.isMeshStandardMaterial&&!o.material.transparent&&!o.geometry.hasAttribute('lampHeight')&&!o.userData.dynamic);
    if(originals.length<2)continue;
    const copies=originals.map(o=>{
      const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
@@ -129,7 +130,7 @@ function frameLight(obj){
  obj.traverse(part=>{
    if(!part.isMesh) return;
    const overview=!!obj.zones;
-   part.receiveShadow=!overview||part.name==='Floor';
+   part.receiveShadow=part.userData.receiveShadow!==false&&(!overview||part.name==='Floor');
    // Cache the overview shadow from stationary racking and pallets only.
    part.castShadow=overview?!!part.userData.fixedStorage:part.name!=='Floor';
    if(overview&&['RollerMarks','CrossRollerMarks'].includes(part.name)) part.visible=false;
@@ -184,7 +185,14 @@ function fit(){
  obj.updateMatrixWorld(true);
  fullBounds.makeEmpty();
  fullBounds.setFromObject(obj);
- if(selected.value==='lift-agv')fullBounds.max.y+=obj.userData.parameters.stroke-obj.liftHeight;
+ if(obj.userData.rotationRadius){
+   const radius=obj.userData.rotationRadius;
+   fullBounds.min.x=Math.min(fullBounds.min.x,-radius);
+   fullBounds.max.x=Math.max(fullBounds.max.x,radius);
+   fullBounds.min.z=Math.min(fullBounds.min.z,-radius);
+   fullBounds.max.z=Math.max(fullBounds.max.z,radius);
+ }
+ if(selected.value==='lift-agv'||obj.setRotation)fullBounds.max.y+=obj.userData.parameters.stroke-obj.liftHeight;
  fullBounds.getBoundingSphere(clipSphere);
  clipSphere.radius+=fork.value?.maxExtension||0;
  const area=obj.zones?.find(area=>area.id===zone.value), bounds=area?.bounds??fullBounds;
@@ -230,7 +238,7 @@ async function create(){
   if(dead||revision!==loadRevision){E.disposeModel(obj);return;}
   if(model.value)E.disposeModel(model.value);
   drawCalls=0;
-  frameLight(obj);scene.add(obj);model.value=obj;shuttleLight.value='idle';applyTheme();zone.value='';crane.value=obj.parts.crane||(obj.setTarget?obj:null);
+  frameLight(obj);scene.add(obj);model.value=obj;shuttleLight.value='idle';plateAngle.value=0;applyTheme();zone.value='';crane.value=obj.parts.crane||(obj.setTarget?obj:null);
   fork.value=crane.value?.parts.fork||(obj.setExtension?obj:null);paused.value=false;fit();
   status.value=obj.slots&&obj.zones
     ? '加载完成 · '+obj.userData.aisles+' 条巷道 · '+obj.slots.filter(slot=>slot.occupied).length+' / '+obj.slots.length+' 货位有货'
@@ -239,6 +247,12 @@ async function create(){
 }
 function move(k,e){try{model.value.demoRunning=false;crane.value.setTarget({[k]:Number(e.target.value)});status.value='正在移动；先收叉后行走/升降';invalidate();}catch(e){status.value=e.message;}}
 function extend(e){try{model.value.demoRunning=false;if(crane.value)crane.value.setTarget({fork:Number(e.target.value)});else fork.value.setExtension(Number(e.target.value));invalidate();}catch(e){status.value=e.message;}}
+function rotatePlate(e){
+ const obj=model.value;
+ obj.setRotation(Number(e.target.value)*Math.PI/180);
+ paused.value=false;
+ invalidate();
+}
 function demo(){shuttleLight.value='idle';model.value.demo?.();paused.value=false;invalidate();}
 function chooseShelf(e){
  const obj=model.value, level=Number(e.target.value);
@@ -250,9 +264,9 @@ function chooseShelf(e){
   paused.value=false;invalidate();
  }catch(error){status.value=error.message;}
 }
-function toggleLift(){const obj=model.value;if(obj.setStatus && obj.demoRunning){obj.reset();shuttleLight.value='idle';}obj.setLift(obj.targetLift>0?0:obj.userData.parameters.stroke);paused.value=false;invalidate();}
+function toggleLift(){const obj=model.value;if(obj.setDirection && obj.demoRunning){obj.reset();shuttleLight.value='idle';}obj.setLift(obj.targetLift>0?0:obj.userData.parameters.stroke);paused.value=false;invalidate();}
 function reset(){shuttleLight.value='idle';model.value.reset?.();fork.value?.setExtension(0);paused.value=false;updateUI(performance.now(),true);invalidate();}
-function updateUI(t,force=false){if(!force&&t-lastUI<250)return;lastUI=t;const s=crane.value?.state||{x:0,y:0,fork:fork.value?.extension||0};if(['x','y','fork'].some(k=>state.value[k]!==s[k]))state.value={x:s.x,y:s.y,fork:s.fork};if(stats.value!==renderer.info.render.triangles)stats.value=renderer.info.render.triangles;}
+function updateUI(t,force=false){if(!force&&t-lastUI<250)return;lastUI=t;plateAngle.value=(model.value?.rotationAngle??0)*180/Math.PI;const s=crane.value?.state||{x:0,y:0,fork:fork.value?.extension||0};if(['x','y','fork'].some(k=>state.value[k]!==s[k]))state.value={x:s.x,y:s.y,fork:s.fork};if(stats.value!==renderer.info.render.triangles)stats.value=renderer.info.render.triangles;}
 function active(){return !dead&&inView&&!document.hidden;}
 function startLoop(){if(!raf&&renderer&&active())raf=requestAnimationFrame(tick);}
 function tick(t){raf=0;if(!active())return;const elapsed=last?t-last:1000/60;const budget=1000/Math.max(1,Math.min(60,props.maxFps));if(last&&elapsed<budget-.5){startLoop();return;}last=t;

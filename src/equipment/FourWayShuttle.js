@@ -1,3 +1,4 @@
+import {mapLampHeight, tintVehicleLamp} from './vehicleLamp.js';
 import {Group,Mesh,InstancedMesh,BufferGeometry,Float32BufferAttribute,BoxGeometry,
   CylinderGeometry,ExtrudeGeometry,Shape,MeshStandardMaterial,Matrix4} from 'three';
 import {disposeModel,optimizeStaticTree} from '../core.js';
@@ -54,6 +55,7 @@ export function createFourWayShuttle(options={}){
   function mount(name,x,y,z,angle,a,b,c){
     for(const m of modules[name]){
       const mesh=new Mesh(geometry(m),materials[m.material]);
+      if (m.material==='lens') mapLampHeight(mesh.geometry);
       mesh.position.set(x,y,z);
       mesh.rotation.y=angle;
       mesh.scale.set(a,b,c);
@@ -66,14 +68,6 @@ export function createFourWayShuttle(options={}){
     const mesh=new Mesh(new BoxGeometry(a,b,c),materials[mat]);
     mesh.position.set(x,y,z);
     parent.add(mesh);
-  };
-  const screw=(parent,x,y,z)=>{
-    const mesh=new Mesh(new CylinderGeometry(.004,.005,.0015,8),materials.steel);
-    mesh.position.set(x,y+.00075,z);
-    parent.add(mesh);
-    const socket=new Mesh(new CylinderGeometry(.002,.002,.0006,6),materials.graphite);
-    socket.position.set(x,y+.0018,z);
-    parent.add(socket);
   };
   // The side axles stay fixed to the chassis. Each wheel well follows a
   // single concentric arc down to the lower edge of the folded side panel.
@@ -119,11 +113,6 @@ export function createFourWayShuttle(options={}){
     box(lift,'steel',0,.154*sy,z,l*.945,.009*sy,deckWidth);
     box(lift,'rubber',0,.16425*sy,z,l*.927,.0115*sy,deckWidth-.004);
     for(const end of [-1,1]){
-      screw(lift,end*l*.447,h,z);
-      for(const f of [.15,.366])screw(shell,end*l*f,.154*sy,s*(centerWidth/2-.025));
-      const port=s*(w/2-trim/2);
-      box(shell,'graphite',end*.122*sx,.156*sy,port,.048*sx,.002*sy,.028);
-      box(shell,end>0?'red':'rubber',end*.122*sx,.158*sy,port,.035*sx,.002*sy,.019);
       box(shell,'rubber',end*l*.481,.15*sy,z,.016*sx,.006*sy,deckWidth-.005);
     }
   }
@@ -152,13 +141,11 @@ export function createFourWayShuttle(options={}){
   const rollZ=wheelSet(transverse,[-1,1].flatMap(s=>[
     [l*.438,s*w*.268,Math.PI/2,-1],[-l*.438,s*w*.268,-Math.PI/2,1]]),radius*.83);
   root.parts={shell,lift,longitudinal,transverse,lights};
-  const colors={idle:0xf9fbff,running:0x15ff81,fault:0xff3930};
+  const colors={idle:'white',running:'green',fault:'red'};
   root.setStatus=status=>{
     if(!Object.hasOwn(colors,status))throw new RangeError('未知灯光状态');
     root.lightStatus=status;
-    materials.lens.color.setHex(colors[status]);
-    materials.lens.emissive.setHex(colors[status]);
-    materials.lens.emissiveIntensity=status==='idle' ? .52 : 2;
+    tintVehicleLamp(materials.lens, colors[status]);
   };
   root.setLift=value=>{root.targetLift=clamp(value,0,p.stroke);};
   root.setDirection=axis=>{

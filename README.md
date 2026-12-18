@@ -12,6 +12,14 @@
 
 页面右上角可以在浅色工业展示和深色数字孪生之间切换，保持视角和运动状态。预览采用三条同步演示巷道、1008 个货位和 813 托示意库存。巷道共用一组控制，前端连接线用于展示布局。工厂默认单巷道，可传入 `{aisles:3}` 启用三巷道。
 
+## 海康潜伏式 AMR
+
+选择「潜伏式 AMR」，用「顶升 / 回落」和「顶板旋转」操作独立承载板。「顺序演示」依次顶升、旋转 180°、转回并回落。示意升程 0.08 米，转角范围 ±180°。顶板运动不带动底盘，复位同时恢复高度和朝向。外形尺寸和隐藏结构按单张照片估算。
+
+src/equipment/UnderRideAmr.js 装配整车。models/under-ride-amr.parameters.json 配置底盘长宽高、顶板长宽厚、板高、圆角、stroke、liftSpeed 和 rotationSpeed。setRotation(radians) 使用弧度，update(dt) 使用秒。模型只保留车壳、顶板、支承机构、轮组、传感器、急停和灯带。
+
+npm run build:amr 重建 models/under-ride-amr.blend 和 GLB 外壳组件。手工精修后用 npm run build:amr -- --from-blend models/under-ride-amr.blend 导出已有组件。整车和动作请在离线页面查看，执行 npm run build:offline 更新。
+
 ## 托盘搬运式无人叉车
 
 选择「托盘搬运式无人叉车」查看轻量模型。src/equipment/PalletTruckAgv.js 装配车身、手柄、双叉、滚轮和导航立柱。createPalletTruckAgv(options) 接受车宽 width、整车高度 height、叉长 forkLength、单叉宽 forkWidth 和两叉中心距 forkSpacing。单位为米，尺寸按单张照片估算。
@@ -30,7 +38,7 @@ npm run build:lift 重新生成并覆盖 models/lift-agv.blend。手工精修后
 
 打开离线页面，选择「四向穿梭车」。默认使用白色灯罩，可切换绿色运行灯和红色故障灯。「顺序演示」顶升两条承载板，沿 X 轴往返，再换向沿 Z 轴往返并回落。「复位」恢复初始位置和白灯。
 
-src/equipment/FourWayShuttle.js 将 Blender 制作的外壳、前面板、侧灯和轮毂样件装配成整车。每侧四轮按照片布置。底面、背面和换向轮按示意制作，尺寸以米计。用 createFourWayShuttle(options) 配置轮径、轮距、轴距、承载板宽度和间距。setDirection('x') 或 setDirection('z') 选择行走轴，drive(m) 按带符号的距离滚动，setLift(m) 配合 update(dt) 控制升降。setStatus 支持 idle、running、fault。
+src/equipment/FourWayShuttle.js 将 Blender 制作的外壳、前面板、侧灯和轮毂样件装配成整车。每侧四轮按照片布置。外观只保留车身、双承载板、轮组、主传感器窗口和灯带，省略螺丝、编号、小接口及轮毂装饰。底面、背面和换向轮按示意制作，尺寸以米计。用 createFourWayShuttle(options) 配置轮径、轮距、轴距、承载板宽度和间距。setDirection('x') 或 setDirection('z') 选择行走轴，drive(m) 按带符号的距离滚动，setLift(m) 配合 update(dt) 控制升降。setStatus 支持 idle、running、fault。
 
 默认参数在 models/four-way-shuttle.parameters.json。npm run build:shuttle 会覆盖 models/four-way-shuttle.blend，手工修改后用 npm run build:shuttle -- --from-blend models/four-way-shuttle.blend 仅导出组件。src/assets/four-way-shuttle.glb 是组件库，完整装配在页面中查看。更新后执行 npm run build:offline。
 
@@ -38,18 +46,19 @@ src/equipment/FourWayShuttle.js 将 Blender 制作的外壳、前面板、侧灯
 
 选择「料箱机器人」，使用「取箱高度」定位到指定层，停稳后拖动取箱臂。换层前先收回取箱臂。「顺序演示」会升到最高层、伸臂、收臂并回到底部。
 
-完整设备由 src/equipment/ToteRobot.js 装配。models/tote-robot.blend 与 src/assets/tote-robot.glb 只包含外壳、取箱座、顶部横梁和控制组件。双立柱、托架、拖链及伸缩臂由 Three.js 生成。尺寸参考单张照片估算，背面和底部为示意结构。
+完整设备由 src/equipment/ToteRobot.js 装配。models/tote-robot.blend 与 src/assets/tote-robot.glb 只包含外壳、取箱座、顶部横梁和控制组件。双立柱、托架、拖链及伸缩臂由 Three.js 生成。外观保留主要机械部件、雷达、状态灯和急停按钮，省略品牌文字、警示贴、小装饰和紧固件。尺寸参考单张照片估算，背面和底部为示意结构。
 
 在 models/tote-robot.parameters.json 配置默认尺寸（米）。npm run build:tote 会重建并覆盖 Blender 源文件。手工编辑后用 npm run build:tote -- --from-blend models/tote-robot.blend 导出当前组件，再运行 npm run build:offline 更新离线页面。运行时可传入 shelfCount、shelfPitch、shelfDepth、columnSpacing、forkStroke 等参数。goToShelf(n) 从第 1 层起算，setLift(0) 返回底部，setExtension(m) 控制伸出量，update(dt) 使用秒。
 
 ## 设备资料库建模
 
-设备下拉框按类型分组，提供 24 个独立模型和包含全部设备的组合场景。组合场景可以切换到立库、输送与轨道导引车、AGV、料箱提升与穿梭四个区域的视角。两张链式输送线参考图对应同一套双链条模型，正面无外置电机，开启「输送演示」可查看链节运动。
+设备下拉框按类型分组，提供 25 个独立模型和包含全部设备的组合场景。组合场景可以切换到立库、输送与轨道导引车、AGV、料箱提升与穿梭四个区域的视角。两张链式输送线参考图对应同一套双链条模型，正面无外置电机，开启「输送演示」可查看链节运动。
 
 模型用几何体搭建，运行时不读取参考图片或外部模型文件。组合场景分批构建，陈列区的固定部件按区域合并，顶升与提升部件仍可独立活动。表中工厂均从 `src/index.js` 导出，长度、宽度、高度与行程使用米制。初始值按照片和常见工业设备比例估算，`25 吨`来自图片名称，承载能力未经验证。
 
 | 参考图片 | JS 工厂 |
 |---|---|
+| 海康潜伏式 AMR.png | `createUnderRideAmr` |
 | 顶升式AGV.png、顶升式agv-顶部.png | `createLiftAgv` |
 | AGV_托盘搬运式无人叉车.png | `createPalletTruckAgv` |
 | 25吨重载agv-侧视图.png、25吨重载agv-另一边图.png、25吨重载agv-主视图.png | `createHeavyDutyAgv` |

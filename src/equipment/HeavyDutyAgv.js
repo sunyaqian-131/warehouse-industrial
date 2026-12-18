@@ -1,5 +1,5 @@
 import {Mesh,MeshBasicMaterial,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute,
-  Shape,Path,ExtrudeGeometry,CylinderGeometry,DataTexture,SRGBColorSpace} from 'three';
+  Shape,Path,ExtrudeGeometry,CylinderGeometry} from 'three';
 import {batchSolidTrim} from '../core.js';
 import {vehicleKit,vehicleShell,vehicleDone} from './vehicleParts.js';
 import asset from '../assets/heavyAgvBlenderAsset.js';
@@ -8,27 +8,6 @@ const decode=s=>new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buf
 const modules=asset.parts.map(part=>({...part,meshes:part.meshes.map(m=>({
   material:m.material,position:decode(m.positions),normal:decode(m.normals),uv:decode(m.uv)
 }))}));
-
-// Brushed steel with low contrast streaks and mottling. Keep the plate's UVs
-// in plan coordinates so that resizing the vehicle doesn't move the fasteners.
-function steelFinish(){
-  const pixels=new Uint8Array(512*256*4);
-  let seed=42;
-  const noise=()=>((seed=1664525*seed+1013904223>>>0)/4294967296)-.5;
-  for(let y=0;y<256;y++){
-    const row=noise()*6;
-    for(let x=0;x<512;x++){
-      const v=232+row+noise()*17+3*Math.sin(x*.093+y*.15)+3*Math.sin(y*.36+Math.sin(x*.16));
-      pixels.set([v,v-1,v-3,255],(y*512+x)*4);
-    }
-  }
-  const map=new DataTexture(pixels,512,256);
-  map.colorSpace=SRGBColorSpace;
-  map.needsUpdate=true;
-  const mat=new MeshStandardMaterial({map,color:0x706f6e,metalness:.48,roughness:.58});
-  mat.addEventListener('dispose',()=>map.dispose());
-  return mat;
-}
 
 export function createHeavyDutyAgv(options={}){
   const defaults=asset.parameters;
@@ -54,14 +33,14 @@ export function createHeavyDutyAgv(options={}){
     mat.color.fromArray(m.color);
     mat.emissive.fromArray(m.emissive);
   }
-  materials.plate=steelFinish();
+  materials.plate=new MeshStandardMaterial({color:0x65696b,metalness:.45,roughness:.6});
   const body=group('BodyShell'),chassis=group('Chassis'),bumper=group('Bumper');
   const deck=group('LoadDeck',root,[0,h,0]);
   const wheels=[],controlPanels=[],sensors=[],lights=[];
   root.parts={body,chassis,bumper,deck,wheels,controlPanels,sensors,lights};
 
   // Replaceable end cassettes. Extend only the blank margins of the fascia;
-  // the buttons, lettering, screen recess and light modules stay full size.
+  // the screen recess, buttons and light modules stay full size.
   function mount(part,g){
     for(const m of part.meshes){
       const geo=new BufferGeometry();
@@ -125,16 +104,11 @@ export function createHeavyDutyAgv(options={}){
       const x=f*(door/2+.132);
       box('well',[x,y,s*(w/2+.001)],[door,.246,.002],body);
       box('blue',[x,y,s*(w/2+.004)],[door-.01,.236,.006],body);
-      for(const edge of [-1,1]){
-        box('black',[x+edge*(door/2-.02),y,s*(w/2+.009)],[.019,.16,.004],body);
-        cyl('steel',[x+edge*.067,y,s*(w/2+.009)],.006,.004,'z',body,5);
-      }
+
     }
     box('black',[0,y,s*(w/2+.003)],[.108,.071,.006],body);
     cyl('gold',[0,y,s*(w/2+.009)],.024,.007,'z',body,12);
     cyl('red',[0,y,s*(w/2+.02)],.017,.015,'z',body,12);
-    for(let j=-4;j<=4;j++)for(const level of [h-.028,foot+.023])
-      cyl('steel',[j*side/4.2,level,s*(w/2+.002)],.005,.004,'z',body,5);
   }
 
   // Stepped lower rail and continuous rubber impact strip.
@@ -154,8 +128,6 @@ export function createHeavyDutyAgv(options={}){
       const sensor=group('CornerScanner',root,[x*(side+r*.57),c+.123,s*(end+r*.57)]);
       cyl('black',[0,.026,0],.048,.052,'y',sensor,12);
       sensors.push(sensor);
-      for(const z of [.49,.509])
-        cyl('steel',[x*(l/2+.005),c+.089,s*z],.006,.006,'x',bumper,8);
     }
   }
 
@@ -173,21 +145,8 @@ export function createHeavyDutyAgv(options={}){
     }
   }
 
-  // Thin multi-section steel top without upper attachments.
+  // Continuous load deck with the same configurable footprint and thickness.
   vehicleShell(k,'plate',[0,0,0],[l+.004,p.deckThickness,w+.004],r+.002,deck);
-  for(const x of [-l*.265,l*.265])
-    box('black',[x,p.deckThickness+.0004,0],[.003,.0008,w-.024],deck);
-  for(const s of [-1,1]){
-    for(const x of [-.423,-.225,.225,.423])
-      cyl('black',[x*l,p.deckThickness+.0005,s*(w/2-.143)],.009,.001,'y',deck,6);
-    box('rubber',[s*l*.265,p.deckThickness+.0018,s*(w/2-.073)],[.034,.002,.115],deck);
-  }
-  // Bake deck hardware into the adjoining fixed shell; keep the textured plate separate.
-  for(const mesh of [...deck.children]){
-    if(mesh.material===materials.plate)continue;
-    mesh.position.y+=h;
-    body.add(mesh);
-  }
   vehicleDone(k);
   for(const group of [body,bumper,...controlPanels])batchSolidTrim(group);
   for(const lamp of lights)batchSolidTrim(lamp,true);

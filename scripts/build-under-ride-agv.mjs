@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process';
 const local='.tools/blender-4.5.3-windows-x64/blender.exe';
 const blender=process.env.BLENDER_PATH||(fs.existsSync(local)?path.resolve(local):'blender');
 const args=process.argv.slice(2),ix=args.indexOf('--params');
-const types={'--truck':'pallet-truck-agv','--heavy':'heavy-agv','--lift':'lift-agv','--shuttle':'four-way-shuttle','--tote':'tote-robot'};
+const types={'--amr':'under-ride-amr','--truck':'pallet-truck-agv','--heavy':'heavy-agv','--lift':'lift-agv','--shuttle':'four-way-shuttle','--tote':'tote-robot'};
 const stem=types[args.find(flag=>Object.hasOwn(types,flag))]??'under-ride-agv';
 const config=ix>=0?args[ix+1]:'models/'+stem+'.parameters.json';
 const from=args.indexOf('--from-blend');

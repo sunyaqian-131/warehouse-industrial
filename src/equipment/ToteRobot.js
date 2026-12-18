@@ -76,7 +76,6 @@ export function createToteRobot(options={}) {
     box(frame,'graphite',mast-.094*sx,mid,z,.009*sx,span-.012,.062);
     box(frame,'alloy',mast-.101*sx,mid,z,.009*sx,span-.022,.031);
     box(frame,'alloy',mast-.048*sx,mid,z-side*.057,.042*sx,span-.013,.014);
-    box(frame,'graphite',mast,mid,z-side*.054,.021*sx,span-.016,.008);
     box(frame,'alloy',mast,baseHeight+.011,z,.2*sx,.026,.111);
     box(gripper,'alloy',.023,.153,side*(half-.025)/gripper.scale.z,.024,.146,.055);
     box(gripper,'graphite',.021,.117,side*half/(2*gripper.scale.z),.022,.046,half/gripper.scale.z);
@@ -91,7 +90,6 @@ export function createToteRobot(options={}) {
       const z=sign*(half-.085);
       box(storage,'rubber',x,y-.0015,z,shelfDepth-.014,.003,.038);
       box(storage,'graphite',x,y+.006,z+sign*.021,shelfDepth-.008,.02,.004);
-      box(storage,'alloy',x+.036,y-.045,z,shelfDepth-.16,.02,.022);
     }
   }
   box(gripper,'alloy',-.515,.072,0,.028,.019,.433);

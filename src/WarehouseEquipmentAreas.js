@@ -8,7 +8,7 @@ const plans = [
     ['belt-conveyor','rgv'],
   ]},
   {id:'vehicles',label:'AGV',direction:[.45,.99,-1.6],rows:[
-    ['heavy-agv','under-ride-agv','lift-agv','pallet-truck-agv'],
+    ['heavy-agv','under-ride-agv','lift-agv','pallet-truck-agv','under-ride-amr'],
   ]},
   {id:'totes',label:'料箱、提升与穿梭',direction:[1.45,.77,-.96],rows:[
     ['single-mast','goods-lift'],
@@ -82,6 +82,13 @@ export function* buildEquipmentAreas(root, existing, options) {
         const device=factories.get(id)(options[id]);
         area.add(device);
         const bounds=new Box3().setFromObject(device);
+        if(device.userData.rotationRadius){
+          const radius=device.userData.rotationRadius;
+          bounds.min.x=Math.min(bounds.min.x,-radius);
+          bounds.max.x=Math.max(bounds.max.x,radius);
+          bounds.min.z=Math.min(bounds.min.z,-radius);
+          bounds.max.z=Math.max(bounds.max.z,radius);
+        }
         const z=east?rowEdge-bounds.min.z:rowEdge-bounds.max.z;
         device.position.set(x-bounds.min.x,-bounds.min.y,z);
         bounds.translate(device.position);

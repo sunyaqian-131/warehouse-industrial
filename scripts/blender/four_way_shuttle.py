@@ -74,10 +74,7 @@ assembly('Front',(0,-.61,0))
 box('Front fold','yellow',(-.028,.009,.087),(.984,.018,.132),.003)
 box('Corner module','rubber',(.492,.011,.09),(.054,.024,.113),.003)
 for z in [.062,.116]:
-    disc('Receiver','graphite',.491,-.002,z,.011,.003)
-    disc('Glass','rubber',.491,-.004,z,.007,.002)
     box('Slot','rubber',(-.486,-.001,z),(.017,.003,.038))
-    box('Photocell','red',(-.488,-.003,z),(.008,.001,.007),0)
 for s in [-1,1]:
     points=[(.085,.069),(.358,.064),(.37,.074),(.37,.097),(.102,.086),(.085,.08)]
     if s<0: points=[(-x,z) for x,z in reversed(points)]
@@ -85,32 +82,20 @@ for s in [-1,1]:
     panel('Tapered diffuser','lens',[(x*.982+s*.004,.079+(z-.079)*.87) for x,z in points],.002,.004,.0007)
     disc('Seat','graphite',s*.426,-.001,.047,.025,.003)
     disc('Buffer','ivory',s*.426,-.007,.047,.023,.011,16,0)
-    disc('Socket','rubber',s*.426,-.013,.047,.004,.002,8)
-    for x in [.067,.388]:
-        disc('Fastener','steel',s*x,-.001,.079,.005,.002,12)
-        disc('Hex','graphite',s*x,-.0025,.079,.002,.001,6)
 points=[(-.04,.056),(.04,.056),(.051,.067),(.051,.092),(.04,.103),(-.04,.103),(-.051,.092),(-.051,.067)]
 panel('Center bezel','edge',points,0,.002,.0007)
 panel('Center window','lens',[(x*.94,.079+(z-.079)*.90) for x,z in points],.002,.004,.0008)
-panel('Unit 1','rubber',[(.422,.09),(.431,.09),(.431,.128),(.424,.128),(.412,.12),(.415,.113),(.422,.117)],0,.0006,0)
 
 assembly('SideLamp',(0,-.52,.078))
 box('Rim','edge',(0,-.0006,0),(.235,.002,.036),.001)
 box('Diffuser','lens',(0,-.0026,0),(.226,.002,.028),.0009)
-for s in [-1,1]:
-    disc('Screw','steel',s*.126,-.001,0,.004,.002,8)
 
 assembly('Wheel',(-.495,-.46,.056))
 disc('Tire','tread',0,-.0005,0,.056,.045,24,.0007)
 disc('Rim','steel',0,-.022,0,.048,.003,24,.0006)
 disc('Inset','graphite',0,-.0236,0,.043,.0002,16)
 disc('Hub','steel',0,-.024,0,.029,.0008,12)
-disc('Axle','graphite',0,-.0246,0,.008,.0004,8)
-for i in range(6):
-    a=i*math.pi/3
-    x,z=math.sin(a),math.cos(a)
-    box('Spoke','steel',(.034*x,-.024,.034*z),(.022,.0012,.018),.0005).rotation_euler.y=a
-    disc('Lug','rubber',.036*x,-.0248,.036*z,.003,.0004,6)
+
 dest=Path(os.environ.get('AGV_OUTPUT_ROOT',str(root)))/'models'
 dest.mkdir(exist_ok=True,parents=True)
 bpy.context.preferences.filepaths.save_version=0

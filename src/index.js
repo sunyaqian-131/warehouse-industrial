@@ -27,3 +27,4 @@ export {createReciprocatingLift} from './equipment/ReciprocatingLift.js';
 export {createRailGuidedVehicle} from './equipment/RailGuidedVehicle.js';
 export {createLiftAgv} from './equipment/LiftAgv.js';
 export {createPalletTruckAgv} from './equipment/PalletTruckAgv.js';
+export {createUnderRideAmr} from './equipment/UnderRideAmr.js';

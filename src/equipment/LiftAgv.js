@@ -1,3 +1,4 @@
+import {mapLampHeight, tintVehicleLamp} from './vehicleLamp.js';
 import {Group,Mesh,BoxGeometry,CylinderGeometry,BufferGeometry,Float32BufferAttribute,
   MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three';
 import {batchSolidTrim,disposeModel,optimizeStaticTree} from '../core.js';
@@ -27,6 +28,7 @@ export function createLiftAgv(options={}){
     mat.color.fromArray(m.color);
     mat.emissive.fromArray(m.emissive);
   }
+  for (const finish of ['amber', 'green']) tintVehicleLamp(mats[finish], finish);
   mats.graphite=new MeshStandardMaterial({color:0x383b40,roughness:.54});
   const group=(name,parent=root)=>{
     const g=new Group();
@@ -52,6 +54,7 @@ export function createLiftAgv(options={}){
       const geo=new BufferGeometry();
       for(const attr of ['position','normal','uv'])
         geo.setAttribute(attr,new Float32BufferAttribute(m[attr],attr==='uv'?2:3));
+      if (m.material==='amber' || m.material==='green') mapLampHeight(geo);
       mesh(g,geo,m.material,0,0,0);
     }
   }
@@ -112,7 +115,16 @@ export function createLiftAgv(options={}){
     root.targetLift=clamp(value,0,stroke);
     root.demoRunning=false;
   };
+  const statusFinishes = {idle:['white','white'], running:['green','amber'], fault:['red','red']};
+  root.setStatus = status => {
+    if (!Object.hasOwn(statusFinishes, status)) throw new RangeError('未知灯光状态');
+    const [greenSide, amberSide] = statusFinishes[status];
+    tintVehicleLamp(mats.green, greenSide);
+    tintVehicleLamp(mats.amber, amberSide);
+    root.lightStatus = status;
+  };
   root.reset=()=>{
+    root.setStatus('idle');
     root.targetLift=root.liftHeight=lift.position.y=0;
     root.demoRunning=false;
   };

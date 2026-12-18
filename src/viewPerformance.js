@@ -13,5 +13,6 @@ export function needsMotion(model,running){
  if(crane&&!crane.state.paused){const t=crane.getTarget(),s=crane.state;if(['x','y','fork'].some(k=>Math.abs(s[k]-t[k])>.0001))return true;}
  if(running&&(model.conveyorsRunning!==undefined||model.running!==undefined))return true;
  const lifts=model.parts?.lifts?[model.parts.transfer,model.parts.rollerLift,...model.parts.lifts]:[model];
- return lifts.some(lift=>lift?.setLift&&lift.liftHeight!==lift.targetLift);
+ return lifts.some(lift=>(lift?.setLift&&lift.liftHeight!==lift.targetLift) ||
+   (lift?.setRotation&&lift.rotationAngle!==lift.targetRotation));
 }
