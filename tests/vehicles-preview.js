@@ -5,11 +5,11 @@ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use
 try {
  const page=await browser.newPage({viewport:{width:1200,height:820}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await openPreview(page);
- for(const id of ['heavy-agv','carrier-agv','lift-agv','forklift-agv','tugger-agv','under-ride-amr']) {
+ for(const id of ['heavy-agv','under-ride-agv','lift-agv']) {
    await page.getByRole('combobox',{name:'选择设备'}).selectOption(id);
    await page.waitForFunction(()=>document.querySelector('.status').textContent.includes('加载完成'));
    await page.waitForTimeout(350);
    await page.screenshot({path:'docs/'+id+'-parametric-preview.png'});
  }
- assert.deepEqual(errors,[]);console.log('PASS: six parameterized vehicles render; previews saved');
+ assert.deepEqual(errors,[]);console.log('PASS: three parameterized vehicles render; previews saved');
 }finally{await browser.close();}

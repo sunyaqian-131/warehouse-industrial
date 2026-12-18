@@ -23,8 +23,8 @@ export function vehicleKit(name, defaults, options, colors={}) {
   return k;
 }
 
-export function vehicleShell(k,mat,pos,size,radius,parent=k.root) {
-  const g=agvShell(size[0],size[2],size[1],radius,Math.min(.012,size[1]*.2),6);
+export function vehicleShell(k,mat,pos,size,radius,parent=k.root,segments=6) {
+  const g=agvShell(size[0],size[2],size[1],radius,Math.min(.012,size[1]*.2),segments);
   const m=new Mesh(g,k.materials[mat]);m.position.set(...pos);parent.add(m);return m;
 }
 

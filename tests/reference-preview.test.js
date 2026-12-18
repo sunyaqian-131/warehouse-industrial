@@ -52,7 +52,7 @@ try {
     stopped=(await metrics()).renderedFrames===prior.renderedFrames;
   }
   assert(stopped,'Viewer kept drawing after orbit damping settled');
-  await select.selectOption('lift-agv');
+  await select.selectOption('goods-lift');
   await page.getByRole('button',{name:'顶升 / 回落'}).click();
   await page.waitForFunction(()=>{
     const model=document.querySelector('#app')._vnode.component.exposed.getModel();

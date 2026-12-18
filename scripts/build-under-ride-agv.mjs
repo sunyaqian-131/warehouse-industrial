@@ -5,7 +5,9 @@ import {spawnSync} from 'node:child_process';
 const local='.tools/blender-4.5.3-windows-x64/blender.exe';
 const blender=process.env.BLENDER_PATH||(fs.existsSync(local)?path.resolve(local):'blender');
 const args=process.argv.slice(2),ix=args.indexOf('--params');
-const config=ix>=0?args[ix+1]:'models/under-ride-agv.parameters.json';
+const types={'--truck':'pallet-truck-agv','--heavy':'heavy-agv','--lift':'lift-agv','--shuttle':'four-way-shuttle','--tote':'tote-robot'};
+const stem=types[args.find(flag=>Object.hasOwn(types,flag))]??'under-ride-agv';
+const config=ix>=0?args[ix+1]:'models/'+stem+'.parameters.json';
 const from=args.indexOf('--from-blend');
 let command;
 if(from>=0){
@@ -13,7 +15,7 @@ if(from>=0){
   command=['--background',path.resolve(source),'--python','scripts/blender/export_under_ride_agv.py'];
 }else{
   if(!config||!fs.existsSync(config))throw new Error('Missing parameter JSON');
-  command=['--background','--factory-startup','--python','scripts/blender/under_ride_agv.py','--',path.resolve(config)];
+  command=['--background','--factory-startup','--python','scripts/blender/'+stem.replaceAll('-','_')+'.py','--',path.resolve(config)];
 }
 const outIndex=args.indexOf('--output-dir');
 if(outIndex>=0&&!args[outIndex+1])throw new Error('Missing output directory');

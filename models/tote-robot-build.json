@@ -1,0 +1,15 @@
+{
+  "blender": "4.5.3 LTS",
+  "triangles": 6125,
+  "draws": 21,
+  "parameters": {
+    "length": 1.52,
+    "width": 0.9,
+    "height": 3.95,
+    "baseHeight": 0.32,
+    "columnSpacing": 0.72,
+    "shelfCount": 7,
+    "shelfDepth": 0.56,
+    "forkStroke": 0.44
+  }
+}

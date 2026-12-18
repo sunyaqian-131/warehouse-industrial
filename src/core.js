@@ -105,3 +105,31 @@ export function optimizeStaticTree(root){
  const used=new Set();root.traverse(o=>{if(o.geometry)used.add(o.geometry);});for(const g of new Set(removed))if(!used.has(g))g.dispose();return root;
 }
 export function disposeModel(root){const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)gs.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>ms.add(m));});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());root.removeFromParent();}
+
+// Batch solid trim in local coordinates. Moving child groups keep their own transforms.
+export function batchSolidTrim(group, unlit=false) {
+  const meshes=group.children.filter(child=>{
+    if(!child.isMesh || child.isInstancedMesh || child.userData.dynamic)return false;
+    const mat=child.material;
+    if(mat.map || mat.transparent || mat.vertexColors)return false;
+    return unlit || (mat.isMeshStandardMaterial && !mat.emissive.getHex());
+  });
+  if(meshes.length<2)return;
+  const copies=meshes.map(mesh=>{
+    mesh.updateMatrix();
+    const geometry=mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+    geometry.applyMatrix4(mesh.matrix);
+    const colors=new Float32Array(geometry.attributes.position.count*3);
+    for(let i=0;i<colors.length;i+=3)mesh.material.color.toArray(colors,i);
+    geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    return geometry;
+  });
+  const material=unlit
+    ? new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})
+    : new THREE.MeshStandardMaterial({vertexColors:true,metalness:.19,roughness:.44});
+  const merged=new THREE.Mesh(mergeGeometries(copies),material);
+  merged.name=group.name+'Trim';
+  group.remove(...meshes);
+  group.add(merged);
+  for(const geometry of copies)geometry.dispose();
+}

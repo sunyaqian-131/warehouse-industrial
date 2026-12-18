@@ -60,7 +60,7 @@ def cube(name,mat,pos,size,parent,r=.001):
     bpy.ops.mesh.primitive_cube_add(size=1,location=pos);o=bpy.context.object;o.scale=size
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     attach(o,name,mat,parent)
-    if r:bevel(o,r,2)
+    if r and r>=.0015:bevel(o,r,1)
     return o
 def cylinder(name,mat,pos,radius,depth,parent,axis='z',vertices=48,edge=.0008):
     bpy.ops.mesh.primitive_cylinder_add(vertices=vertices,radius=radius,depth=depth,location=pos)
@@ -69,7 +69,7 @@ def cylinder(name,mat,pos,radius,depth,parent,axis='z',vertices=48,edge=.0008):
     if axis=='y':o.rotation_euler[0]=math.pi/2
     attach(o,name,mat,parent)
     for poly in o.data.polygons:poly.use_smooth=len(poly.vertices)==4
-    if edge:bevel(o,edge,2)
+    if edge and radius>=.015:bevel(o,edge,1)
     return o
 def mesh(name,mat,verts,faces,parent,smooth=True):
     data=bpy.data.meshes.new(name);data.from_pydata(verts,[],faces);data.update()
@@ -99,7 +99,7 @@ def radial(name,mat,profile,parent,segments=112,a0=0,a1=math.tau,ellipse=(1,1),c
             edge.use_edge_sharp=before.angle(after,0)>math.radians(38)
         elif not closed and v0//rows==v1//rows and v0//rows in (0,count-1):edge.use_edge_sharp=True
     return o
-def annulus(name,mat,inner,outer,bottom,top,parent,segments=96,a0=0,a1=math.tau):
+def annulus(name,mat,inner,outer,bottom,top,parent,segments=48,a0=0,a1=math.tau):
     return radial(name,mat,[(inner,bottom),(outer,bottom),(outer,top),(inner,top)],parent,segments,a0,a1)
 def boolean(o,cutter):
     m=o.modifiers.new('Machined opening '+cutter.name,'BOOLEAN');m.operation='DIFFERENCE';m.solver='EXACT';m.object=cutter
@@ -130,7 +130,7 @@ def body_contour(a,radius,row):
         return (t*math.cos(a),t*math.sin(a))
     return rectangular_contour(a,radius)
 
-def solid_pan(name,mat,profile,parent,n=88):
+def solid_pan(name,mat,profile,parent,n=40):
     # Closed top and underside. The recessed wheel pockets stop inside the pan.
     v=[];f=[]
     for radius,z in profile:
@@ -158,7 +158,7 @@ profile=[(.478,clear+.036),(.497,clear+.036),(.5,clear+.039),
          (.5,H-.048),(.498,H-.041),(.487,H-.022),(.477,H-.006),
          (.473,H-.005),(.46,H-.005),(.45,H-.011),(.44,H-.011),
          (.43,H-.020),(.471,H-.032),(.484,H-.050),(.484,clear+.048)]
-shell=radial('Pressed enamel shoulder and side walls','Paint',profile,body,112,contour=body_contour)
+shell=radial('Pressed enamel shoulder and side walls','Paint',profile,body,56,contour=body_contour)
 for edge in shell.data.edges:
     a,b=edge.vertices
     if a%len(profile)==b%len(profile) and a%len(profile) in (3,5,7,8,9,10):edge.use_edge_sharp=True
@@ -171,18 +171,18 @@ chassis=part('Chassis','shell')
 # a view through to the load plate, including when viewed from the floor.
 pan=solid_pan('Closed structural tub','Trim',[(.470,clear+.006),(.491,clear+.010),(.493,clear+.035),(.482,clear+.044),(.482,H-.026)],chassis)
 boolean(pan,cutter_cube('CUT front liner seat',(L/2-.01,0,(low+high)/2),(.195,2*bayHalf-.006,high-low+.002),.008))
-bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=p['centerHoleDiameter']/2+.005,
+bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=p['centerHoleDiameter']/2+.005,
     depth=p['recessDepth']+.012,location=(0,0,H-p['recessDepth']/2))
 hubCut=bpy.context.object;hubCut.name='CUT blind hub pocket';hubCut['cutter']=True
 boolean(pan,hubCut)
 bumper=part('Bumper','shell')
-skirt=radial('Lower impact rail','Rubber',[(.465,clear),(.491,clear),(.498,clear+.006),(.499,clear+.031),(.496,clear+.0355),(.476,clear+.0355),(.465,clear+.013)],bumper,96,contour=rectangular_contour)
+skirt=radial('Lower impact rail','Rubber',[(.465,clear),(.491,clear),(.498,clear+.006),(.499,clear+.031),(.496,clear+.0355),(.476,clear+.0355),(.465,clear+.013)],bumper,48,contour=rectangular_contour)
 for side in [-1,1]:
     # The pocket opens downward. Its closed vertical back carries the axle.
     inner=(track-tread)/2-.009
     depth=W/2-inner+.055
     centre=side*(inner+depth/2)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=56,radius=r+.007,depth=depth,location=(0,centre,r),rotation=(math.pi/2,0,0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=r+.007,depth=depth,location=(0,centre,r),rotation=(math.pi/2,0,0))
     arch=bpy.context.object;arch.name='CUT radiused drive pocket';arch['cutter']=True
     for obj,gap in [(shell,.007),(pan,.005),(skirt,.006)]:
         slot=cutter_cube('CUT wheel exit',(0,centre,r/2-.009),(D+2*gap,depth+.0006,r+.020),0)
@@ -190,7 +190,7 @@ for side in [-1,1]:
     cylinder('Drive axle boss','Trim',(0,side*(inner+.005),r),r*.46,.014,chassis,'y',24,0)
     # Thin red rolled edge and black shadow line at the arch.
     for mat,outer,base,par in [('Rubber',r+.008,r+.002,bumper),('Paint',r+.017,r+.0085,body)]:
-        rim=radial('Wheel arch '+mat,mat,[(base,-.002),(outer,-.002),(outer,.001),(base,.001)],par,32,0,math.pi)
+        rim=radial('Wheel arch '+mat,mat,[(base,-.002),(outer,-.002),(outer,.001),(base,.001)],par,16,0,math.pi)
         rim.rotation_euler[0]=math.pi/2;rim.location=(0,side*(W/2+.0008),r)
         for end in [-1,1]:
             cube('Wheel arch return',mat,(end*(outer+base)/2,side*(W/2+.0008),(r+clear+.036)/2),(outer-base,.0032,r-clear-.036),par,0)
@@ -201,7 +201,7 @@ for side in [-1,1]:
         cube('Service hatch '+mat,mat,(rearX,side*(W/2+offset),H*.456),(hatchWidth-dx,.0019,H*.46-dz),par,.0007)
     cube('Latch pocket','Trim',(rearX,side*(W/2+.004),H*.43),(.041,.006,.076),chassis,.002)
     cube('Latch handle','Plate',(rearX,side*(W/2+.009),H*.43),(.021,.008,.059),chassis,.002)
-bevel(shell,.001,1)
+
 
 # Separate centre access cover, recessed bolt heads and blind caster sockets.
 floor=part('Undertray','shell')
@@ -209,7 +209,7 @@ cube('Access panel gasket','Trim',(0,0,clear+.005),(L*.48,W*.60,.003),floor,.001
 cube('Removable lower plate','Plate',(0,0,clear+.003),(L*.48-.008,W*.60-.008,.0025),floor,.001)
 for x in [-L*.22,L*.22]:
     for y in [-W*.275,0,W*.275]:
-        cylinder('Flush fastener','Trim',(x,y,clear+.0014),.005,.001,floor,vertices=12,edge=0)
+        cylinder('Flush fastener','Trim',(x,y,clear+.0014),.005,.001,floor,vertices=8,edge=0)
 for side in [-1,1]:
     x=side*p['wheelBase']/2
     slot=cutter_cube('CUT caster blind pocket',(x,0,.026),(.071,.052,.07),.004)
@@ -218,14 +218,14 @@ for side in [-1,1]:
         cube('Caster clevis','Plate',(x,s*.021,.031),(.041,.006,.062-.026),floor,.002)
         cylinder('Caster pivot','Trim',(x,s*.018,.027),.008,.009,floor,'y',16,0)
     for y in [-W*.32,W*.32]:
-        cylinder('Chassis lock','Plate',(x,y,clear+.005),.009,.003,floor,vertices=16,edge=0)
+        cylinder('Chassis lock','Plate',(x,y,clear+.005),.009,.003,floor,vertices=8,edge=0)
 
 plate=part('LoadPlate','plate')
 hole=p['centerHoleDiameter']/2
 # Closed recessed boss and concentric machined steps underneath the pads.
-cylinder('Bore bottom','Trim',(0,0,H-p['recessDepth']-.0025),hole+.003,.005,plate,vertices=56,edge=0)
-cylinder('Recessed centre cap','Alloy',(0,0,H-p['recessDepth']+.002),hole*.63,.004,plate,vertices=48,edge=.001)
-annulus('Bore liner','Trim',hole-.001,hole+.002,H-p['recessDepth'],H-.008,plate,64)
+cylinder('Bore bottom','Trim',(0,0,H-p['recessDepth']-.0025),hole+.003,.005,plate,vertices=32,edge=0)
+cylinder('Recessed centre cap','Alloy',(0,0,H-p['recessDepth']+.002),hole*.63,.004,plate,vertices=32,edge=.001)
+annulus('Bore liner','Trim',hole-.001,hole+.002,H-p['recessDepth'],H-.008,plate,32)
 annulus('Machined centre boss','Plate',hole,R*.41,H-.018,H-.004,plate)
 annulus('Intermediate ring','Plate',R*.413,R*.565,H-.017,H-.0045,plate)
 annulus('Backing ring','Trim',R*.405,R,H-.022,H-.008,plate)
@@ -239,61 +239,59 @@ for i in range(4):
         t=(a-a0)/(a1-a0)
         if row in (0,3):rad=R*(.65 if t<.27 else .59)
         return rad*math.cos(a),rad*math.sin(a)
-    sector=radial('Keyed pad %02d'%i,'Plate',[(R*.6,H-.0059),(R-.008,H-.0059),(R-.008,H),(R*.6,H)],cover,32,a0,a1,contour=stepped)
+    sector=radial('Keyed pad %02d'%i,'Plate',[(R*.6,H-.0059),(R-.008,H-.0059),(R-.008,H-.0003),(R*.6,H-.0003)],cover,16,a0,a1,contour=stepped)
     for frac in [.26,.77]:
         a=a0+(a1-a0)*frac;x,y=R*.815*math.cos(a),R*.815*math.sin(a)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=.005,depth=.013,location=(x,y,H))
-        c=bpy.context.object;c.name='CUT pad counterbore';c['cutter']=True;boolean(sector,c)
-        cylinder('Recessed cap screw','Rubber',(x,y,H-.0037),.0044,.004,cover,vertices=12,edge=0)
-    bevel(sector,.0006,1)
+        # A low-profile screw head replaces the drilled countersink.
+        cylinder('Pad fastener','Rubber',(x,y,H-.00015),.005,.0003,cover,vertices=8,edge=0)
     a=i*math.pi/2+.59
-    cylinder('Shoulder fastener','Trim',((R+.037)*math.cos(a),(R+.037)*math.sin(a),H-.0049),.005,.0005,chassis,vertices=16,edge=0)
+    cylinder('Shoulder fastener','Trim',((R+.037)*math.cos(a),(R+.037)*math.sin(a),H-.0049),.005,.0005,chassis,vertices=8,edge=0)
 for i in range(6):
     a=i*math.tau/6+.23
-    cylinder('Central ring fastener','Trim',(R*.52*math.cos(a),R*.52*math.sin(a),H-.0043),.004,.0006,plate,vertices=12,edge=0)
+    cylinder('Central ring fastener','Trim',(R*.52*math.cos(a),R*.52*math.sin(a),H-.0043),.004,.0006,plate,vertices=8,edge=0)
 
 for side in [-1,1]:
     wheel=part('DriveWheel'+('Left' if side>0 else 'Right'),'wheel',[0,side*track/2,r])
     out=side*(tread/2+.0015)
-    cylinder('Drive tread','Rubber',(0,0,0),r,tread,wheel,'y',48,.002)
-    cylinder('Wheel face','Plate',(0,out,0),r*.91,.003,wheel,'y',48,.001)
-    cylinder('Hub reveal','Rubber',(0,out+side*.0019,0),r*.57,.001,wheel,'y',48,0)
-    cylinder('Wheel hub','Plate',(0,out+side*.0026,0),r*.54,.001,wheel,'y',48,0)
+    cylinder('Drive tread','Rubber',(0,0,0),r,tread,wheel,'y',24,.002)
+    cylinder('Wheel face','Plate',(0,out,0),r*.91,.003,wheel,'y',24,.001)
+    cylinder('Hub reveal','Rubber',(0,out+side*.0019,0),r*.57,.001,wheel,'y',24,0)
+    cylinder('Wheel hub','Plate',(0,out+side*.0026,0),r*.54,.001,wheel,'y',24,0)
     for i in range(6):
         a=i*math.tau/6
-        cylinder('Wheel socket','Rubber',(r*.72*math.sin(a),out+side*.0018,r*.72*math.cos(a)),.0045,.001,wheel,'y',12,0)
+        cylinder('Wheel socket','Rubber',(r*.72*math.sin(a),out+side*.0018,r*.72*math.cos(a)),.0045,.001,wheel,'y',8,0)
 for side in [-1,1]:
     caster=part('Caster'+('Front' if side>0 else 'Rear'),'caster',[side*p['wheelBase']/2,0,.027])
-    cylinder('Support roller','Rubber',(0,0,0),.027,.034,caster,'y',24,.001)
+    cylinder('Support roller','Rubber',(0,0,0),.027,.034,caster,'y',12,.001)
 
 # Offset control bank and wide continuous dark scan recess.
 front=L/2
 panel=part('FrontControls','front',[front-.017,-bayHalf*.515,H*.327])
 bay=part('FrontBay','shell')
-radial('Scan recess','Trim',[(.430,clear+.021),(.472,clear+.021),(.472,high+.002),(.430,high+.002)],bay,48,-.82,.82,contour=rectangular_contour)
-radial('Lower fascia','Plate',[(.461,clear+.022),(.492,clear+.022),(.492,H*.485),(.461,H*.485)],bay,48,-.78,.78,contour=rectangular_contour)
+radial('Scan recess','Trim',[(.430,clear+.021),(.472,clear+.021),(.472,high+.002),(.430,high+.002)],bay,20,-.82,.82,contour=rectangular_contour)
+radial('Lower fascia','Plate',[(.461,clear+.022),(.492,clear+.022),(.492,H*.485),(.461,H*.485)],bay,20,-.78,.78,contour=rectangular_contour)
 cube('Operator gasket','Trim',(.010,0,0),(.005,.207,.069),panel,.002)
 cube('Operator faceplate','Plate',(.013,0,0),(.003,.202,.064),panel,.001)
-cylinder('Emergency stop collar','Yellow',(.017,-.062,0),.023,.006,panel,'x',32,.001)
+cylinder('Emergency stop collar','Yellow',(.017,-.062,0),.023,.006,panel,'x',16,.001)
 cylinder('Emergency stop stem','Red',(.022,-.062,0),.012,.006,panel,'x',24,0)
-cylinder('Emergency stop mushroom','Red',(.028,-.062,0),.016,.008,panel,'x',32,.002)
+cylinder('Emergency stop mushroom','Red',(.028,-.062,0),.016,.008,panel,'x',16,.002)
 cube('Switch inset','Trim',(.015,.011,0),(.002,.068,.025),panel,.001)
 for y in [-.006,.029]:
-    cylinder('Push button bezel','Alloy',(.017,y,0),.008,.003,panel,'x',20,0)
-    cylinder('Push button cap','Trim',(.019,y,0),.0065,.002,panel,'x',20,0)
+    cylinder('Push button bezel','Alloy',(.017,y,0),.008,.003,panel,'x',10,0)
+    cylinder('Push button cap','Trim',(.019,y,0),.0065,.002,panel,'x',10,0)
 cube('Service port','Trim',(.0155,.073,0),(.002,.034,.048),panel,.0006)
 sensor=part('FrontSensor','front',[front-.003,0,high+.021])
 cube('Optical sensor mount','Trim',(0,0,0),(.008,.168,.051),sensor,.004)
-cylinder('Optical sensor window','Glass',(.005,0,0),.016,.003,sensor,'x',40,.0005)
+cylinder('Optical sensor window','Glass',(.005,0,0),.016,.003,sensor,'x',16,.0005)
 cylinder('Scanner post','Trim',(-.014,0,-.037),.009,.030,sensor,vertices=20,edge=0)
 rear=part('RearSensor','rear',[-L/2,0,H*.42])
 cube('Rear scanner housing','Trim',(0,0,0),(.016,.080,.038),rear,.004)
 cube('Rear scan window','Glass',(-.009,0,0),(.002,.060,.020),rear,.001)
 lights=part('StatusBand','plate')
-annulus('Inset curved light guide','Trim',R+.006,R+.018,H-.0109,H-.0102,lights,28,-.24,.24)
+annulus('Inset curved light guide','Trim',R+.006,R+.018,H-.0109,H-.0102,lights,12,-.24,.24)
 for i in range(18):
     a=-.219+i*.025
-    annulus('Indicator','Light',R+.011,R+.015,H-.01015,H-.0098,lights,2,a,a+.012)
+    annulus('Indicator','Light',R+.011,R+.015,H-.01015,H-.0098,lights,1,a,a+.012)
 
 badge=part('Nameplate','plate')
 cube('Data label','Trim',(-R*.336,0,H-.0034),(.05,.100,.0007),badge,0)
@@ -315,6 +313,7 @@ for screen in bpy.data.screens:
 
 # Save editable source before evaluation: separate pieces and live cutter modifiers.
 out=OUTPUT/'models';out.mkdir(parents=True,exist_ok=True)
+bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'under-ride-agv.blend'))
 
 # Export from the saved scene using the same path used for later manual edits.

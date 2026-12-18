@@ -1,0 +1,12 @@
+{
+  "blender": "4.5.3 LTS",
+  "triangles": 5668,
+  "draws": 13,
+  "parameters": {
+    "width": 0.65,
+    "height": 2.05,
+    "forkLength": 1.18,
+    "forkWidth": 0.16,
+    "forkSpacing": 0.46
+  }
+}

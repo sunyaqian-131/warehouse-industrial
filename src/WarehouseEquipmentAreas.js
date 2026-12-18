@@ -4,15 +4,14 @@ import {referenceEquipment} from './referenceEquipment.js';
 
 const factories = new Map(referenceEquipment.map(({id,create})=>[id,create]));
 const plans = [
-  {id:'handling',label:'输送与码垛',direction:[.58,.90,-1.6],rows:[
-    ['belt-conveyor','robot-palletizer','rgv'],
+  {id:'handling',label:'输送与轨道导引车',direction:[.58,.90,-1.6],rows:[
+    ['belt-conveyor','rgv'],
   ]},
-  {id:'vehicles',label:'AGV 与 AMR',direction:[.45,.99,-1.6],rows:[
-    ['heavy-agv','carrier-agv','forklift-agv','tugger-agv'],
-    ['lift-agv','under-ride-agv','under-ride-amr'],
+  {id:'vehicles',label:'AGV',direction:[.45,.99,-1.6],rows:[
+    ['heavy-agv','under-ride-agv','lift-agv','pallet-truck-agv'],
   ]},
   {id:'totes',label:'料箱、提升与穿梭',direction:[1.45,.77,-.96],rows:[
-    ['single-mast','goods-lift','tote-stacker'],
+    ['single-mast','goods-lift'],
     ['reciprocating-lift','tote-robot','four-way-shuttle','pallet-shuttle'],
   ]},
 ];
@@ -38,6 +37,7 @@ function batchArea(area, devices) {
     const copies=meshes.map(mesh=>{
       const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
       geometry.applyMatrix4(mesh.matrixWorld);
+      if(mesh.material.vertexColors && geometry.attributes.color)return geometry;
       const count=geometry.getAttribute('position').count;
       const rgb=new Float32Array(count*3), color=mesh.material.color;
       for(let i=0;i<rgb.length;i+=3) color.toArray(rgb,i);

@@ -30,16 +30,6 @@
       ]
     },
     {
-      "name": "createCarrierAgv",
-      "meshes": 23,
-      "triangles": 2820,
-      "sizeMetres": [
-        1.4796799999999999,
-        0.5199999796748161,
-        1.0579999685287476
-      ]
-    },
-    {
       "name": "createChainConveyor",
       "meshes": 22,
       "triangles": 79784,
@@ -100,23 +90,13 @@
       ]
     },
     {
-      "name": "createForkliftAgv",
-      "meshes": 20,
-      "triangles": 2564,
-      "sizeMetres": [
-        2.1220000052452086,
-        2.440000056684017,
-        0.9200000166893005
-      ]
-    },
-    {
       "name": "createFourWayShuttle",
-      "meshes": 15,
-      "triangles": 2664,
+      "meshes": 19,
+      "triangles": 9880,
       "sizeMetres": [
-        1.183169188079071,
-        0.18270000498159789,
-        1.0598700046539307
+        1.234000027179718,
+        0.1720999926328659,
+        1.047200083732605
       ]
     },
     {
@@ -141,22 +121,22 @@
     },
     {
       "name": "createHeavyDutyAgv",
-      "meshes": 29,
-      "triangles": 2848,
+      "meshes": 20,
+      "triangles": 8676,
       "sizeMetres": [
-        3.4296799999999994,
-        0.5130000040233135,
-        1.9579999446868896
+        3.885999917984009,
+        0.6927999893426895,
+        1.8650000095367432
       ]
     },
     {
       "name": "createLiftAgv",
-      "meshes": 23,
-      "triangles": 2456,
+      "meshes": 13,
+      "triangles": 8520,
       "sizeMetres": [
-        1.08968,
-        0.5320000081658364,
-        0.8880000114440918
+        0.8600000143051147,
+        0.5899999992251398,
+        1.040999948978424
       ]
     },
     {
@@ -200,6 +180,16 @@
       ]
     },
     {
+      "name": "createPalletTruckAgv",
+      "meshes": 19,
+      "triangles": 7308,
+      "sizeMetres": [
+        1.7814820408821106,
+        2.04999995502639,
+        0.6800000071525574
+      ]
+    },
+    {
       "name": "createPoweredRollerConveyor",
       "meshes": 6,
       "triangles": 4260,
@@ -227,16 +217,6 @@
         1.6010000109672546,
         5.500500000256579,
         1.482800006866455
-      ]
-    },
-    {
-      "name": "createRobotPalletizer",
-      "meshes": 10,
-      "triangles": 3436,
-      "sizeMetres": [
-        3.1979999864101405,
-        2.5502500433921815,
-        2.668999998807907
       ]
     },
     {
@@ -281,62 +261,32 @@
     },
     {
       "name": "createToteRobot",
-      "meshes": 15,
-      "triangles": 2312,
+      "meshes": 11,
+      "triangles": 8177,
       "sizeMetres": [
-        0.9937200095716119,
-        4.117149826812744,
-        0.8700000047683716
-      ]
-    },
-    {
-      "name": "createToteStacker",
-      "meshes": 15,
-      "triangles": 1360,
-      "sizeMetres": [
-        2.7528000168800353,
-        5.763199801445007,
-        0.9124000072479248
-      ]
-    },
-    {
-      "name": "createTuggerAgv",
-      "meshes": 25,
-      "triangles": 2560,
-      "sizeMetres": [
-        1.8248400143051149,
-        0.7099999951124191,
-        0.8479999899864197
+        1.5199999809265137,
+        3.950000113703866,
+        0.9300000256299972
       ]
     },
     {
       "name": "createUnderRideAgv",
       "meshes": 32,
-      "triangles": 29846,
+      "triangles": 11870,
       "sizeMetres": [
         1.0149999912828207,
-        0.27000001072883606,
+        0.26999998092651367,
         1.0160000324249268
       ]
     },
     {
-      "name": "createUnderRideAmr",
-      "meshes": 30,
-      "triangles": 2816,
-      "sizeMetres": [
-        1.04968,
-        0.31500000330805783,
-        0.7879999876022339
-      ]
-    },
-    {
       "name": "createWarehouseScene",
-      "meshes": 164,
-      "triangles": 255070,
+      "meshes": 194,
+      "triangles": 253819,
       "sizeMetres": [
-        42.6515998840332,
+        41.37120056152344,
         18.83000061184168,
-        27.29800033569336
+        23.31999969482422
       ]
     }
   ]

@@ -1,0 +1,15 @@
+{
+  "blender": "4.5.3 LTS",
+  "triangles": 3864,
+  "draws": 23,
+  "parameters": {
+    "length": 3.8,
+    "width": 1.8,
+    "height": 0.69,
+    "deckThickness": 0.02,
+    "groundClearance": 0.035,
+    "cornerRadius": 0.22,
+    "wheelDiameter": 0.298,
+    "wheelWidth": 0.12
+  }
+}

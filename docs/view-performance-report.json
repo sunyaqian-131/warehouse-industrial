@@ -2,35 +2,35 @@
   "passed": true,
   "active": {
     "renderedFrames": 4,
-    "drawCalls": 133,
-    "renderMs": 702.3999999910593,
+    "drawCalls": 128,
+    "renderMs": 529.6999999992549,
     "pixelRatio": 1.5,
-    "near": 1.1784575382210973,
-    "far": 125.27457019734639,
-    "geometries": 129
+    "near": 1.1514530447168492,
+    "far": 122.72328408390712,
+    "geometries": 126
   },
   "zoom": {
     "renderedFrames": 10,
-    "drawCalls": 133,
-    "renderMs": 1.300000011920929,
+    "drawCalls": 128,
+    "renderMs": 1.699999999254942,
     "pixelRatio": 1.5,
-    "near": 1.1784575382210973,
-    "far": 117.42002036595775,
-    "geometries": 129
+    "near": 1.1514530447168492,
+    "far": 115.01925565221549,
+    "geometries": 126
   },
   "platformClose": {
-    "renderedFrames": 73,
+    "renderedFrames": 79,
     "drawCalls": 3,
-    "renderMs": 0.3999999910593033,
+    "renderMs": 0.29999999701976776,
     "pixelRatio": 1.5,
     "near": 0.1955954149192603,
-    "far": 21.872876041806457,
+    "far": 21.875515896603844,
     "geometries": 3
   },
   "gpuGeometriesAcrossSwitches": [
-    129,
-    129,
-    129
+    126,
+    126,
+    126
   ],
   "checks": [
     "Draw calls <150",

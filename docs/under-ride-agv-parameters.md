@@ -99,4 +99,4 @@ const preview = createUnderRideAgv({
 
 可编辑组在 parts：body、chassis、undertray、bumper、cover、loadPlate、frontBay、statusBand、nameplate、driveWheels[2]、casters[2]、wheels[4]、controlPanels[1]、sensors[2]。控制区在照片可见前侧，后方扫描件为暂定结构。组内按材质合并，.blend 中仍保留各块盖板和紧固件。组合场景还会进一步合并静态零件，精细编辑请使用独立实例。
 
-当前细化版为 29846 三角面、32 个材质批次；近景精度增加，资源大小和绘制成本也高于旧版。没有新增行走或顶升动画。
+轻量混合版含 11870 个三角面和 32 个材质批次。车壳、承载盘和轮组降低圆周分段，顶盖用薄螺钉头简化沉孔细节，保留中央凹孔、轮舱和封闭底盘。

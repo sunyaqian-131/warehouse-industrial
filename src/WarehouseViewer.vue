@@ -14,16 +14,24 @@
  </select>
  <label v-if="model?.zones" class="zone">场景视角<select v-model="zone" aria-label="场景视角"><option value="">全场景</option><option v-for="area in model.zones" :key="area.id" :value="area.id">{{area.label}}</option></select></label>
  <template v-if="crane"><label>行走 X · {{state.x.toFixed(2)}} m<input aria-label="行走" type="range" min="2" max="22" step=".05" :value="state.x" @input="move('x',$event)"/></label><label>升降 Y · {{state.y.toFixed(2)}} m<input aria-label="升降" type="range" min=".7" :max="crane.userData.parameters.liftMax" step=".05" :value="state.y" @input="move('y',$event)"/></label></template>
- <label v-if="fork">货叉伸出 · {{state.fork.toFixed(2)}} m<input aria-label="货叉" type="range" :min="-fork.maxExtension" :max="fork.maxExtension" step=".05" :value="state.fork" @input="extend"/></label>
+ <label v-if="model?.goToShelf">取箱高度
+  <select aria-label="取箱高度" value="" @change="chooseShelf">
+   <option value="" disabled>选择目标层</option><option value="0">底部</option>
+   <option v-for="n in model.userData.parameters.shelfCount" :key="n" :value="n">第 {{n}} 层</option>
+  </select>
+ </label>
+ <label v-if="fork">{{model?.goToShelf?'取箱臂伸出':'货叉伸出'}} · {{state.fork.toFixed(2)}} m<input aria-label="货叉" type="range" :min="fork.minExtension ?? -fork.maxExtension" :max="fork.maxExtension" :step="model?.goToShelf ? .01 : .05" :value="state.fork" @input="extend"/></label>
  <div class="buttons"><button @click="demo" :disabled="!model?.demo">顺序演示</button><button @click="paused=!paused">{{paused?'继续':'暂停'}}</button><button @click="reset">复位</button><button @click="fit">适配视角</button></div>
- <label class="check"><input type="checkbox" v-model="running"/> 输送演示</label><button v-if="model?.setLift" @click="toggleLift">顶升 / 回落</button>
+ <label v-if="model?.setStatus">灯光状态<select v-model="shuttleLight" @change="model.setStatus($event.target.value);invalidate()"><option value="idle">白色 · 待机</option><option value="running">绿色 · 运行</option><option value="fault">红色 · 故障</option></select></label>
+ <label v-if="!model?.goToShelf && !model?.setStatus && selected!=='lift-agv'" class="check"><input type="checkbox" v-model="running"/> 输送演示</label><button v-if="model?.setLift && !model?.goToShelf" @click="toggleLift">顶升 / 回落</button>
  <p class="status">{{status}}</p><div class="note"><b>工程可视化 · 尺寸可配置</b><p>默认架高18米、单托载荷需求1000kg。托盘1200×1000×150mm，尺寸及结构暂定。未做制造与承载校核。</p></div><p class="stats">{{stats}} 个三角面</p>
  </aside></main>
 </template>
 <script setup>
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {setFinishes} from './finishes.js';
-const dark=ref(false);
+const dark=ref(false),shuttleLight=ref('idle');
 function applyTheme(){
  if(!scene) return;
  scene.background.setHex(dark.value?0x111e2b:0xf1f3f5);
@@ -52,7 +60,42 @@ function lightStudio(){
  scene.add(keyLight,keyLight.target);
 }
 const chains=[];
+const overviewBatches=[];
+// Merge only siblings so an assembly's lift motion still moves its overview mesh.
+function prepareOverview(obj){
+ const parents=new Set();
+ for(const device of Object.values(obj.parts.equipment)){
+   parents.add(device.parent);
+   device.traverse(node=>{if(node.isGroup)parents.add(node);});
+ }
+ for(const parent of parents){
+   const originals=parent.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&
+     o.material.isMeshStandardMaterial&&!o.material.transparent&&!o.userData.dynamic);
+   if(originals.length<2)continue;
+   const copies=originals.map(o=>{
+     const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+     o.updateMatrix();
+     g.applyMatrix4(o.matrix);
+     g.deleteAttribute('uv');
+     if(!g.attributes.color){
+       const rgb=new Float32Array(g.attributes.position.count*3);
+       for(let i=0;i<rgb.length;i+=3)o.material.color.toArray(rgb,i);
+       g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+     }
+     return g;
+   });
+   const geometry=mergeGeometries(copies);
+   copies.forEach(g=>g.dispose());
+   const proxy=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.58,metalness:.15}));
+   parent.add(proxy);
+   overviewBatches.push({originals,proxy,bounds:new THREE.Box3().setFromObject(proxy)});
+ }
+}
 function updateChainDetail(){
+ for(const {originals,proxy,bounds} of overviewBatches){
+   proxy.visible=bounds.distanceToPoint(camera.position)>6;
+   for(const mesh of originals)mesh.visible=!proxy.visible;
+ }
  for(const chain of chains){
    const distance=chain.bounds.distanceToPoint(camera.position);
    // Hysteresis avoids toggling links near the transition while orbiting.
@@ -62,7 +105,9 @@ function updateChainDetail(){
 }
 function frameLight(obj){
  chains.length=0;
+ overviewBatches.length=0;
  if(obj.zones){
+   prepareOverview(obj);
    for(const conveyor of [obj.parts.chain,obj.parts.rollerLift.parts.chain]){
      const links=[];
      conveyor.traverse(part=>{
@@ -120,9 +165,9 @@ const equipmentGroups=[
  ['storage','货架、轨道与配套'],
  ['stacking','堆垛与提升'],
  ['conveyors','输送与移载'],
- ['vehicles','AGV 与 AMR'],
+ ['vehicles','AGV'],
  ['shuttles','穿梭车与 RGV'],
- ['robots','拣选与码垛机器人'],
+ ['robots','拣选机器人'],
 ].map(([id,label])=>({id,label,devices:equipment.filter(device=>device.category===id)}));
 const host=ref(),selected=ref('scene'),zone=ref(''),model=shallowRef(),crane=shallowRef(),fork=shallowRef(),paused=ref(false),running=ref(props.autoplay),state=ref({x:0,y:0,fork:0}),status=ref('选择设备查看。运动设备可直接调用方法控制。'),error=ref(''),stats=ref(0);
 let renderer,scene,camera,controls,observer,visibilityObserver,raf=0,last=0,lastUI=0,inView=true,dirty=true,dead=false,renderedFrames=0,loadRevision=0;
@@ -139,6 +184,7 @@ function fit(){
  obj.updateMatrixWorld(true);
  fullBounds.makeEmpty();
  fullBounds.setFromObject(obj);
+ if(selected.value==='lift-agv')fullBounds.max.y+=obj.userData.parameters.stroke-obj.liftHeight;
  fullBounds.getBoundingSphere(clipSphere);
  clipSphere.radius+=fork.value?.maxExtension||0;
  const area=obj.zones?.find(area=>area.id===zone.value), bounds=area?.bounds??fullBounds;
@@ -184,7 +230,7 @@ async function create(){
   if(dead||revision!==loadRevision){E.disposeModel(obj);return;}
   if(model.value)E.disposeModel(model.value);
   drawCalls=0;
-  frameLight(obj);scene.add(obj);model.value=obj;applyTheme();zone.value='';crane.value=obj.parts.crane||(obj.setTarget?obj:null);
+  frameLight(obj);scene.add(obj);model.value=obj;shuttleLight.value='idle';applyTheme();zone.value='';crane.value=obj.parts.crane||(obj.setTarget?obj:null);
   fork.value=crane.value?.parts.fork||(obj.setExtension?obj:null);paused.value=false;fit();
   status.value=obj.slots&&obj.zones
     ? '加载完成 · '+obj.userData.aisles+' 条巷道 · '+obj.slots.filter(slot=>slot.occupied).length+' / '+obj.slots.length+' 货位有货'
@@ -193,9 +239,19 @@ async function create(){
 }
 function move(k,e){try{model.value.demoRunning=false;crane.value.setTarget({[k]:Number(e.target.value)});status.value='正在移动；先收叉后行走/升降';invalidate();}catch(e){status.value=e.message;}}
 function extend(e){try{model.value.demoRunning=false;if(crane.value)crane.value.setTarget({fork:Number(e.target.value)});else fork.value.setExtension(Number(e.target.value));invalidate();}catch(e){status.value=e.message;}}
-function demo(){model.value.demo?.();paused.value=false;invalidate();}
-function toggleLift(){const obj=model.value;obj.setLift(obj.targetLift>0?0:obj.userData.parameters.stroke);paused.value=false;invalidate();}
-function reset(){model.value.reset?.();fork.value?.setExtension(0);paused.value=false;updateUI(performance.now(),true);invalidate();}
+function demo(){shuttleLight.value='idle';model.value.demo?.();paused.value=false;invalidate();}
+function chooseShelf(e){
+ const obj=model.value, level=Number(e.target.value);
+ e.target.value='';
+ obj.demoRunning=false;
+ try{
+  if(level)obj.goToShelf(level);else obj.setLift(0);
+  status.value=level?'目标位置 · 第 '+level+' 层':'目标位置 · 底部';
+  paused.value=false;invalidate();
+ }catch(error){status.value=error.message;}
+}
+function toggleLift(){const obj=model.value;if(obj.setStatus && obj.demoRunning){obj.reset();shuttleLight.value='idle';}obj.setLift(obj.targetLift>0?0:obj.userData.parameters.stroke);paused.value=false;invalidate();}
+function reset(){shuttleLight.value='idle';model.value.reset?.();fork.value?.setExtension(0);paused.value=false;updateUI(performance.now(),true);invalidate();}
 function updateUI(t,force=false){if(!force&&t-lastUI<250)return;lastUI=t;const s=crane.value?.state||{x:0,y:0,fork:fork.value?.extension||0};if(['x','y','fork'].some(k=>state.value[k]!==s[k]))state.value={x:s.x,y:s.y,fork:s.fork};if(stats.value!==renderer.info.render.triangles)stats.value=renderer.info.render.triangles;}
 function active(){return !dead&&inView&&!document.hidden;}
 function startLoop(){if(!raf&&renderer&&active())raf=requestAnimationFrame(tick);}

@@ -1,0 +1,16 @@
+{
+  "blender": "4.5.3 LTS",
+  "triangles": 5480,
+  "draws": 18,
+  "parameters": {
+    "length": 1.02,
+    "width": 0.8,
+    "baseHeight": 0.223,
+    "columnDiameter": 0.32,
+    "columnHeight": 0.245,
+    "deckWidth": 0.86,
+    "deckLength": 1.04,
+    "stroke": 0.16,
+    "speed": 0.098
+  }
+}

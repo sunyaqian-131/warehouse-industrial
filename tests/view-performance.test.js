@@ -10,7 +10,7 @@ try{const page=await browser.newPage({viewport:{width:1440,height:960},deviceSca
  const equipment=page.getByRole('combobox',{name:'选择设备'});
  const areas=page.getByRole('combobox',{name:'场景视角'});
  assert.equal(await equipment.locator('optgroup').count(),6);
- assert.equal(await equipment.locator('optgroup option').count(),29);
+ assert.equal(await equipment.locator('optgroup option').count(),24);
  assert.equal(await equipment.locator('optgroup[label="输送与移载"] option[value="chain"]').textContent(),'双链条输送线');
  assert.equal(await equipment.locator('option[value="roller-lift"]').textContent(),'辊筒式顶升移载机');
  assert.equal(await equipment.locator('option[value="transfer"]').textContent(),'链条式顶升移载机（双链）');

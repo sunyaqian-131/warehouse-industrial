@@ -1,46 +1,71 @@
 # 工业立库 · 精细版
 
-重载、背负、顶升、叉车、牵引式 AGV 及潜伏式 AMR 也已拆为参数化装配结构，支持各车型的独立结构尺寸。使用方式与尺寸含义见 [AGV / AMR 参数说明](docs/vehicle-parameters.md)。默认比例为暂定值，后续取得规格后重新传入尺寸创建模型即可。
+重载 AGV 采用 Blender 面板组件和 Three.js 参数化车体。使用方式与尺寸含义见 [重载 AGV 参数说明](docs/vehicle-parameters.md)。默认比例为暂定值，后续取得规格后重新传入尺寸创建模型即可。
 
 潜伏式 AGV 现按提供的真实设备图，通过 Blender 制作外观资源，再由代码装配。大圆角方形曲面车壳、封闭底盘、独立检修盖、轮舱、内凹前舱、分块顶盖和中央凹孔均保存在可编辑的源文件 `models/under-ride-agv.blend` 中；背面和底部为暂定结构。默认尺寸仍是估算比例。
 
 参数与工作流见 [潜伏式 AGV 混合建模说明](docs/under-ride-agv-parameters.md)。`npm run build:agv` 用参数文件重新生成 Blender 源模型和 GLB；`npm run build:agv -- --from-blend models/under-ride-agv.blend` 可导出已手动精修的源文件，保留修改。运行时代码复用 Blender 烘焙网格，保持同步创建和离线兼容；代码尺寸覆盖用于预览变形，真实规格应在参数文件中修改后重新生成开孔与曲面。
 
-当前潜伏式 AGV 为 29846 三角面、32 个材质批次，单台预算 32000 三角面、32 批次；其余设备预算不变。预览为 `docs/under-ride-agv-hybrid-preview.png`，执行 `npm run build:offline` 更新离线 HTML。
+当前潜伏式 AGV 为 轻量混合模型，含 11870 三角面、32 个材质批次，单台预算 12000 三角面、32 批次；其余设备预算不变。预览为 `docs/under-ride-agv-hybrid-preview.png`，执行 `npm run build:offline` 更新离线 HTML。
 
 双击根目录的「工业设备精细版.html」即可离线查看当前快照。修改源码后使用 `npm run dev` 查看实时效果，`npm run build` 生成 dist 目录。
 
 页面右上角可以在浅色工业展示和深色数字孪生之间切换，保持视角和运动状态。预览采用三条同步演示巷道、1008 个货位和 813 托示意库存。巷道共用一组控制，前端连接线用于展示布局。工厂默认单巷道，可传入 `{aisles:3}` 启用三巷道。
 
+## 托盘搬运式无人叉车
+
+选择「托盘搬运式无人叉车」查看轻量模型。src/equipment/PalletTruckAgv.js 装配车身、手柄、双叉、滚轮和导航立柱。createPalletTruckAgv(options) 接受车宽 width、整车高度 height、叉长 forkLength、单叉宽 forkWidth 和两叉中心距 forkSpacing。单位为米，尺寸按单张照片估算。
+
+默认配置见 models/pallet-truck-agv.parameters.json。models/pallet-truck-agv.blend 和 src/assets/pallet-truck-agv.glb 包含车身、手柄和一根货叉母件。npm run build:truck 会覆盖 Blender 源文件。手动精修后使用 npm run build:truck -- --from-blend models/pallet-truck-agv.blend 导出已有组件，再运行 npm run build:offline 更新离线页面。
+
+## 顶升式 AGV
+
+在设备列表选择「顶升式 AGV」，点击「顶升 / 回落」或「顺序演示」。完整模型由 src/equipment/LiftAgv.js 装配。Blender 文件与 GLB 包含底盘外壳、驱动轮和操作面板。回转底座、法兰、伸缩柱和承载板在 Three.js 中生成。背面、底部和伸缩结构按照片估算。
+
+models/lift-agv.parameters.json 中尺寸用米，速度用米每秒。createLiftAgv(options) 支持覆盖底盘尺寸、柱径、柱高、顶板长宽、行程和速度。setLift(m) 设置目标，update(dt) 按秒推进，reset() 回落复位。
+
+npm run build:lift 重新生成并覆盖 models/lift-agv.blend。手工精修后使用 npm run build:lift -- --from-blend models/lift-agv.blend 仅导出组件，再执行 npm run build:offline。
+
+## 四向穿梭车
+
+打开离线页面，选择「四向穿梭车」。默认使用白色灯罩，可切换绿色运行灯和红色故障灯。「顺序演示」顶升两条承载板，沿 X 轴往返，再换向沿 Z 轴往返并回落。「复位」恢复初始位置和白灯。
+
+src/equipment/FourWayShuttle.js 将 Blender 制作的外壳、前面板、侧灯和轮毂样件装配成整车。每侧四轮按照片布置。底面、背面和换向轮按示意制作，尺寸以米计。用 createFourWayShuttle(options) 配置轮径、轮距、轴距、承载板宽度和间距。setDirection('x') 或 setDirection('z') 选择行走轴，drive(m) 按带符号的距离滚动，setLift(m) 配合 update(dt) 控制升降。setStatus 支持 idle、running、fault。
+
+默认参数在 models/four-way-shuttle.parameters.json。npm run build:shuttle 会覆盖 models/four-way-shuttle.blend，手工修改后用 npm run build:shuttle -- --from-blend models/four-way-shuttle.blend 仅导出组件。src/assets/four-way-shuttle.glb 是组件库，完整装配在页面中查看。更新后执行 npm run build:offline。
+
+## 海康料箱机器人
+
+选择「料箱机器人」，使用「取箱高度」定位到指定层，停稳后拖动取箱臂。换层前先收回取箱臂。「顺序演示」会升到最高层、伸臂、收臂并回到底部。
+
+完整设备由 src/equipment/ToteRobot.js 装配。models/tote-robot.blend 与 src/assets/tote-robot.glb 只包含外壳、取箱座、顶部横梁和控制组件。双立柱、托架、拖链及伸缩臂由 Three.js 生成。尺寸参考单张照片估算，背面和底部为示意结构。
+
+在 models/tote-robot.parameters.json 配置默认尺寸（米）。npm run build:tote 会重建并覆盖 Blender 源文件。手工编辑后用 npm run build:tote -- --from-blend models/tote-robot.blend 导出当前组件，再运行 npm run build:offline 更新离线页面。运行时可传入 shelfCount、shelfPitch、shelfDepth、columnSpacing、forkStroke 等参数。goToShelf(n) 从第 1 层起算，setLift(0) 返回底部，setExtension(m) 控制伸出量，update(dt) 使用秒。
+
 ## 设备资料库建模
 
-设备下拉框按类型分组，提供 29 个独立模型和包含全部设备的组合场景。组合场景可以切换到立库、输送与码垛、AGV 与 AMR、料箱提升与穿梭四个区域的视角。两张链式输送线参考图对应同一套双链条模型，正面无外置电机，开启「输送演示」可查看链节运动。
+设备下拉框按类型分组，提供 24 个独立模型和包含全部设备的组合场景。组合场景可以切换到立库、输送与轨道导引车、AGV、料箱提升与穿梭四个区域的视角。两张链式输送线参考图对应同一套双链条模型，正面无外置电机，开启「输送演示」可查看链节运动。
 
 模型用几何体搭建，运行时不读取参考图片或外部模型文件。组合场景分批构建，陈列区的固定部件按区域合并，顶升与提升部件仍可独立活动。表中工厂均从 `src/index.js` 导出，长度、宽度、高度与行程使用米制。初始值按照片和常见工业设备比例估算，`25 吨`来自图片名称，承载能力未经验证。
 
 | 参考图片 | JS 工厂 |
 |---|---|
-| 25吨重载agv.png | `createHeavyDutyAgv` |
-| 背负式agv.jpeg | `createCarrierAgv` |
-| 叉车式AGV.jpeg | `createForkliftAgv` |
+| 顶升式AGV.png、顶升式agv-顶部.png | `createLiftAgv` |
+| AGV_托盘搬运式无人叉车.png | `createPalletTruckAgv` |
+| 25吨重载agv-侧视图.png、25吨重载agv-另一边图.png、25吨重载agv-主视图.png | `createHeavyDutyAgv` |
 | 单立柱堆垛机.jpeg | `createSingleMastStacker` |
-| 顶升式AGV.png | `createLiftAgv` |
 | 滚筒式顶升移载机.jpg | `createRollerLiftTransfer` |
 | 链式输送线.jpg、双链条式输送线.jpg | `createChainConveyor` |
-| 料箱堆垛机.jpeg | `createToteStacker` |
-| 料箱机器人.jpeg | `createToteRobot` |
-| 码垛机.jpg | `createRobotPalletizer` |
+| 海康料箱机器人.png | `createToteRobot` |
 | 皮带输送线.jpg | `createBeltConveyor` |
-| 牵引式AGV.jpg | `createTuggerAgv` |
 | 潜伏式agv.jpeg、潜伏式agv-2.jpeg | `createUnderRideAgv` |
-| 潜伏式AMR.jpg | `createUnderRideAmr` |
-| 四向穿梭车.jpeg | `createFourWayShuttle` |
+| 四向车.png | `createFourWayShuttle` |
 | 提升机-2.jpg | `createGoodsLift` |
 | 托盘穿梭车.jpg | `createPalletShuttle` |
 | 往复提升机.jpeg | `createReciprocatingLift` |
 | RGV.jpg | `createRailGuidedVehicle` |
 
-例如 `createHeavyDutyAgv({length:3.7,width:2,height:.52})`。顶升式 AGV、两种顶升移载机、带护栏提升机和往复提升机接受 `stroke`，可通过预览中的「顶升 / 回落」或工厂返回对象的 `setLift` 与 `update` 查看行程。
+例如 `createHeavyDutyAgv({length:3.7,width:2,height:.52})`。两种顶升移载机、带护栏提升机和往复提升机接受 `stroke`，可通过预览中的「顶升 / 回落」或工厂返回对象的 `setLift` 与 `update` 查看行程。
 
 辊筒式顶升移载机从双链线沿 X 接料，升起横向辊筒后沿 Z 出料。链条式顶升移载机从动力滚筒线沿 X 接料，升起两条横移链后沿 Z 出料。组合场景已将两台移载机分别接到对应的进料输送线上，默认进料面同高，双链入口链距相同。自定义侧向输送线时可用 `model.userData.transfer.outfeedHeight` 对齐升起后的出料面。输送机和移载机采用工业蓝涂装，钢平台采用较深的钢蓝色。
 
