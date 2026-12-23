@@ -1,9 +1,6 @@
 <template>
- <main :class="{light:!dark}"><header>
- <div class="themes" role="group" aria-label="显示主题">
-   <button :aria-pressed="!dark" @click="dark=false">工业展示</button>
-   <button :aria-pressed="dark" @click="dark=true">数字孪生</button>
- </div><small>PARAMETRIC EQUIPMENT LIBRARY</small><h1>工业设备 <span>精细版</span></h1><p>{{equipment.length}} 类设备 · 参数化构建 · 可直接复用</p></header>
+ <main class="light"><header>
+ <small>PARAMETRIC EQUIPMENT LIBRARY</small><h1>工业设备 <span>精细版</span></h1><p>{{equipment.length}} 类设备 · 参数化构建 · 可直接复用</p></header>
  <section ref="host"><div class="caption">拖动旋转 / 滚轮缩放 / 右键平移<br>Y 向上 · 单位：米</div><div v-if="error" class="error">{{error}}</div></section>
  <aside><small>EQUIPMENT</small><h2>设备与运动</h2>
  <select v-model="selected" aria-label="选择设备">
@@ -21,9 +18,9 @@
   </select>
  </label>
  <label v-if="fork">{{model?.goToShelf?'取箱臂伸出':'货叉伸出'}} · {{state.fork.toFixed(2)}} m<input aria-label="货叉" type="range" :min="fork.minExtension ?? -fork.maxExtension" :max="fork.maxExtension" :step="model?.goToShelf ? .01 : .05" :value="state.fork" @input="extend"/></label>
+ <label v-if="model?.setTravel">轨道行走<input aria-label="轨道行走" type="range" :min="-model.userData.parameters.travelRange" :max="model.userData.parameters.travelRange" step=".05" :value="model.travelPosition" @input="travelShuttle"/></label>
  <label v-if="model?.setRotation">顶板旋转 · {{plateAngle.toFixed(0)}}°<input aria-label="顶板旋转" type="range" min="-180" max="180" step="5" :value="plateAngle" @input="rotatePlate"/></label>
  <div class="buttons"><button @click="demo" :disabled="!model?.demo">顺序演示</button><button @click="paused=!paused">{{paused?'继续':'暂停'}}</button><button @click="reset">复位</button><button @click="fit">适配视角</button></div>
- <label v-if="model?.setStatus">灯光状态<select v-model="shuttleLight" @change="model.setStatus($event.target.value);invalidate()"><option value="idle">白色 · 待机</option><option value="running">{{selected==='lift-agv'?'绿 / 琥珀 · 运行':'绿色 · 运行'}}</option><option value="fault">红色 · 故障</option></select></label>
  <label v-if="!model?.goToShelf && !model?.setStatus && selected!=='lift-agv' && !model?.setRotation" class="check"><input type="checkbox" v-model="running"/> 输送演示</label><button v-if="model?.setLift && !model?.goToShelf" @click="toggleLift">顶升 / 回落</button>
  <p class="status">{{status}}</p><div class="note"><b>工程可视化 · 尺寸可配置</b><p>默认架高18米、单托载荷需求1000kg。托盘1200×1000×150mm，尺寸及结构暂定。未做制造与承载校核。</p></div><p class="stats">{{stats}} 个三角面</p>
  </aside></main>
@@ -32,23 +29,14 @@
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {setFinishes} from './finishes.js';
-const dark=ref(false),shuttleLight=ref('idle'),plateAngle=ref(0);
-function applyTheme(){
- if(!scene) return;
- scene.background.setHex(dark.value?0x111e2b:0xf1f3f5);
- renderer.toneMappingExposure=dark.value ? .87 : .68;
- scene.environmentIntensity=dark.value ? .61 : .48;
- if(model.value) setFinishes(model.value,dark.value);
- invalidate();
-}
-watch(dark,applyTheme);
+const plateAngle=ref(0);
 let reflections, keyLight;
 function lightStudio(){
  const room=new RoomEnvironment();
  const generator=new THREE.PMREMGenerator(renderer);
  reflections=generator.fromScene(room,.04);
  scene.environment=reflections.texture;
- scene.environmentIntensity=.61;
+ scene.environmentIntensity=.48;
  generator.dispose();
  room.dispose();
  renderer.shadowMap.enabled=true;
@@ -238,7 +226,7 @@ async function create(){
   if(dead||revision!==loadRevision){E.disposeModel(obj);return;}
   if(model.value)E.disposeModel(model.value);
   drawCalls=0;
-  frameLight(obj);scene.add(obj);model.value=obj;shuttleLight.value='idle';plateAngle.value=0;applyTheme();zone.value='';crane.value=obj.parts.crane||(obj.setTarget?obj:null);
+  frameLight(obj);scene.add(obj);model.value=obj;plateAngle.value=0;setFinishes(obj,false);zone.value='';crane.value=obj.parts.crane||(obj.setTarget?obj:null);
   fork.value=crane.value?.parts.fork||(obj.setExtension?obj:null);paused.value=false;fit();
   status.value=obj.slots&&obj.zones
     ? '加载完成 · '+obj.userData.aisles+' 条巷道 · '+obj.slots.filter(slot=>slot.occupied).length+' / '+obj.slots.length+' 货位有货'
@@ -253,7 +241,7 @@ function rotatePlate(e){
  paused.value=false;
  invalidate();
 }
-function demo(){shuttleLight.value='idle';model.value.demo?.();paused.value=false;invalidate();}
+function demo(){model.value.demo?.();paused.value=false;invalidate();}
 function chooseShelf(e){
  const obj=model.value, level=Number(e.target.value);
  e.target.value='';
@@ -264,8 +252,9 @@ function chooseShelf(e){
   paused.value=false;invalidate();
  }catch(error){status.value=error.message;}
 }
-function toggleLift(){const obj=model.value;if(obj.setDirection && obj.demoRunning){obj.reset();shuttleLight.value='idle';}obj.setLift(obj.targetLift>0?0:obj.userData.parameters.stroke);paused.value=false;invalidate();}
-function reset(){shuttleLight.value='idle';model.value.reset?.();fork.value?.setExtension(0);paused.value=false;updateUI(performance.now(),true);invalidate();}
+function travelShuttle(e){model.value.setTravel(Number(e.target.value));paused.value=false;invalidate();}
+function toggleLift(){const obj=model.value;if(obj.setDirection && obj.demoRunning){obj.reset();}obj.setLift(obj.targetLift>0?0:obj.userData.parameters.stroke);paused.value=false;invalidate();}
+function reset(){model.value.reset?.();fork.value?.setExtension(0);paused.value=false;updateUI(performance.now(),true);invalidate();}
 function updateUI(t,force=false){if(!force&&t-lastUI<250)return;lastUI=t;plateAngle.value=(model.value?.rotationAngle??0)*180/Math.PI;const s=crane.value?.state||{x:0,y:0,fork:fork.value?.extension||0};if(['x','y','fork'].some(k=>state.value[k]!==s[k]))state.value={x:s.x,y:s.y,fork:s.fork};if(stats.value!==renderer.info.render.triangles)stats.value=renderer.info.render.triangles;}
 function active(){return !dead&&inView&&!document.hidden;}
 function startLoop(){if(!raf&&renderer&&active())raf=requestAnimationFrame(tick);}
@@ -284,7 +273,7 @@ function tick(t){raf=0;if(!active())return;const elapsed=last?t-last:1000/60;con
 }
 function visibilityChanged(){cancelAnimationFrame(raf);raf=0;last=0;if(active())invalidate();}
 onMounted(()=>{try{
- renderer=new THREE.WebGLRenderer({antialias:true,reversedDepthBuffer:true,powerPreference:'high-performance'});renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.84;host.value.appendChild(renderer.domElement);scene=new THREE.Scene();scene.background=new THREE.Color('#111e2b');scene.add(new THREE.HemisphereLight(0xd6eeff,0x586375,1.35));lightStudio();const fill=new THREE.DirectionalLight(0xc6dcff,1.05);fill.position.set(-15,10,-15);scene.add(fill);
+ renderer=new THREE.WebGLRenderer({antialias:true,reversedDepthBuffer:true,powerPreference:'high-performance'});renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.68;host.value.appendChild(renderer.domElement);scene=new THREE.Scene();scene.background=new THREE.Color('#f1f3f5');scene.add(new THREE.HemisphereLight(0xd6eeff,0x586375,1.35));lightStudio();const fill=new THREE.DirectionalLight(0xc6dcff,1.05);fill.position.set(-15,10,-15);scene.add(fill);
  camera=new THREE.PerspectiveCamera(42,1,.1,200);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.22;controls.addEventListener('change',cameraMoved);
  observer=new ResizeObserver(()=>{const w=host.value.clientWidth,h=host.value.clientHeight;if(!w||!h)return;const ratio=Math.max(.5,Math.min(Math.max(devicePixelRatio,1.25),props.maxPixelRatio,Math.sqrt(props.maxPixels/(w*h))));
  renderer.setDrawingBufferSize(w,h,ratio);
@@ -297,26 +286,21 @@ onBeforeUnmount(()=>{dead=true;loadRevision++;sceneLoad?.abort();cancelAnimation
 defineExpose({getModel:()=>model.value,invalidate,getPerformance:()=>({renderedFrames,drawCalls,renderMs,pixelRatio:renderer?.getPixelRatio(),near:camera?.near,far:camera?.far,geometries:renderer?.info.memory.geometries})});
 </script>
 <style scoped>
-*{box-sizing:border-box}main{height:100vh;min-height:650px;display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:125px minmax(0,1fr);background:#111e2b;color:#dfeaf3;font:14px system-ui,'Microsoft YaHei',sans-serif}header{grid-column:1/3;border-bottom:1px solid #304153;padding:23px 30px}small{color:#70dfb8;letter-spacing:2px;font-size:10px}h1{font-size:25px;margin:8px 0}h1 span{font-size:17px;color:#97aec2;margin-left:14px}header p{font-size:11px;color:#8da4b7;margin:0}section{position:relative;min-width:0;overflow:hidden}section :deep(canvas){display:block}.caption{position:absolute;bottom:25px;left:30px;color:#87a3b9;line-height:1.8;font-size:11px;pointer-events:none}aside{padding:25px 22px;background:#182a3b;border-left:1px solid #304153;overflow:auto}h2{margin:8px 0 20px;font-size:20px}select{width:100%;padding:10px 5px;background:#243d52;border:1px solid #4a6377;color:#e0edf4;border-radius:5px}label{display:block;color:#abc0d0;font-size:12px;margin:22px 0}input[type=range]{display:block;width:100%;accent-color:#70dfb8;margin-top:12px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{border:1px solid #486477;border-radius:5px;padding:10px;background:#254254;color:#e0edf4;cursor:pointer}button:first-child{background:#70dfb8;color:#17382e}button:disabled{opacity:.35;cursor:default}.check{display:flex;align-items:center;gap:8px}.status{font-size:11px;color:#70dfb8;line-height:1.8}.note{background:#203749;border-left:2px solid #d7b875;padding:14px;font-size:11px;color:#a8bac8;line-height:1.8;margin-top:24px}.note b{color:#d7b875}.note p{margin-bottom:0}.stats{font-size:11px;color:#819aad}.error{position:absolute;left:20px;top:20px;background:#432a30;color:#ffb6b6;padding:12px}@media(max-width:750px){main{height:auto;grid-template-columns:1fr;grid-template-rows:125px 65vh auto}header{grid-column:1}aside{border:0}h1 span{font-size:13px}}
+*{box-sizing:border-box}main{height:100vh;min-height:650px;display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:106px minmax(0,1fr);background:#111e2b;color:#dfeaf3;font:14px system-ui,'Microsoft YaHei',sans-serif}header{grid-column:1/3;border-bottom:1px solid #304153;padding:14px 30px}small{color:#70dfb8;letter-spacing:2px;font-size:10px}h1{font-size:25px;margin:8px 0}h1 span{font-size:17px;color:#97aec2;margin-left:14px}header p{font-size:11px;color:#8da4b7;margin:0}section{position:relative;min-width:0;overflow:hidden}section :deep(canvas){display:block}.caption{position:absolute;bottom:25px;left:30px;color:#87a3b9;line-height:1.8;font-size:11px;pointer-events:none}aside{padding:25px 22px;background:#182a3b;border-left:1px solid #304153;overflow:auto}h2{margin:8px 0 20px;font-size:20px}select{width:100%;padding:10px 5px;background:#243d52;border:1px solid #4a6377;color:#e0edf4;border-radius:5px}label{display:block;color:#abc0d0;font-size:12px;margin:22px 0}input[type=range]{display:block;width:100%;accent-color:#70dfb8;margin:12px 0 0}aside>select+.buttons{margin-top:20px}aside>button{width:100%;margin-top:8px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{border:1px solid #486477;border-radius:5px;padding:10px;background:#254254;color:#e0edf4;cursor:pointer}button:first-child{background:#70dfb8;color:#17382e}button:disabled{opacity:.35;cursor:default}.check{display:flex;align-items:center;gap:8px}.status{font-size:11px;color:#70dfb8;line-height:1.8}.note{background:#203749;border-left:2px solid #d7b875;padding:14px;font-size:11px;color:#a8bac8;line-height:1.8;margin-top:24px}.note b{color:#d7b875}.note p{margin-bottom:0}.stats{font-size:11px;color:#819aad}.error{position:absolute;left:20px;top:20px;background:#432a30;color:#ffb6b6;padding:12px}@media(max-width:750px){main{height:auto;grid-template-columns:1fr;grid-template-rows:106px 65vh auto}header{grid-column:1}aside{border:0}h1 span{font-size:13px}}
 
-.themes{float:right;display:flex;gap:4px;padding:4px;background:#243d52;border-radius:8px}
-.themes button{background:transparent;color:#b9ccde;border:0;font-size:13px;padding:9px 14px}
-.themes button[aria-pressed=true]{color:#14332f;background:#70dfb8}
 .light{background:#f1f3f5;color:#152c49}
 .light header,.light aside{background:white;border-color:#d5dfe8}
 .light small,.light .status{color:#1a609c}
 .light header p,.light h1 span,.light label,.light .stats,.light .caption{color:#50637b}
 .light select,.light button{background:white;color:#274369;border-color:#cbd5df}
-.light .themes,.light .note{background:#eaf0f6;color:#43566e}
-.light .themes button{background:transparent}
-.light .themes button[aria-pressed=true],.light .buttons button:first-child{background:#1c4385;color:white}
+.light .note{background:#eaf0f6;color:#43566e}
+.light .buttons button:first-child{background:#1c4385;color:white}
 .light input{accent-color:#1c4385}
 .light .note b{color:#75470a}
 button:disabled{cursor:default}
 @media(max-width:600px){
  header{padding:12px 14px}
  header small{display:none}
- .themes button{padding:7px;font-size:12px}
  h1{font-size:18px}
  header p{clear:both;padding-top:8px}
 }

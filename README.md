@@ -70,7 +70,7 @@ src/equipment/FourWayShuttle.js 将 Blender 制作的外壳、前面板、侧灯
 | 潜伏式agv.jpeg、潜伏式agv-2.jpeg | `createUnderRideAgv` |
 | 四向车.png | `createFourWayShuttle` |
 | 提升机-2.jpg | `createGoodsLift` |
-| 托盘穿梭车.jpg | `createPalletShuttle` |
+| 两向穿梭车.jpg | `createPalletShuttle` |
 | 往复提升机.jpeg | `createReciprocatingLift` |
 | RGV.jpg | `createRailGuidedVehicle` |
 

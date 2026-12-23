@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import create from '../src/equipment/PalletShuttle.js';
+import {needsMotion} from '../src/viewPerformance.js';
+const m=create();const h=m.userData.parameters.stroke;
+m.setLift(h);for(let i=0;i<100;i++)m.update(.1);
+assert.equal(m.liftHeight,h);assert.equal(m.travelPosition,0);
+m.setTravel(1);assert(needsMotion(m,false));
+for(let i=0;i<100;i++)m.update(.1);
+assert.equal(m.travelPosition,1);assert.equal(m.liftHeight,h);
+assert(m.parts.wheels[0].rotation.z<0);assert(!needsMotion(m,false));
+m.demo();for(let i=0;i<1000&&m.demoRunning;i++)m.update(.1);
+assert(!m.demoRunning);assert.equal(m.travelPosition,0);assert.equal(m.liftHeight,0);
+assert.throws(()=>m.setTravel(NaN));assert.throws(()=>m.setLift(Infinity));
+const b=create({length:1.4,width:1.1,height:.22});assert.equal(b.userData.parameters.length,1.4);
+console.log('PASS: independent travel/lift, wheel rotation, idle rendering, demo, dimensions and validation');

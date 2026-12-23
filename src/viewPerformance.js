@@ -8,7 +8,7 @@ export function updateClipRange(camera,sphere){
 }
 /** 静止时不提交绘制，交互事件唤醒帧循环；离屏/隐藏时调用方暂停循环。 */
 export function needsMotion(model,running){
- if(!model)return false;if(model.demoRunning)return true;
+ if(!model)return false;if(model.demoRunning)return true;if(model.setTravel&&model.travelPosition!==model.targetTravel)return true;
  const crane=model.parts?.crane||(model.setTarget?model:null);
  if(crane&&!crane.state.paused){const t=crane.getTarget(),s=crane.state;if(['x','y','fork'].some(k=>Math.abs(s[k]-t[k])>.0001))return true;}
  if(running&&(model.conveyorsRunning!==undefined||model.running!==undefined))return true;

@@ -71,15 +71,20 @@ def material(name, hexcolor, metal, rough, emission=None):
     mats[name] = m
     return m
 
-material('orange', 0xf27a1d, .10, .30)
+material('orange', 0xff893d, .10, .30)
 material('carbon', 0x24282b, .16, .52)
-material('plate', 0x34383c, .22, .48)
+material('insert', 0x383b40, 0, .54)
+material('wheelFace', 0x68696b, .14, .56)
+# Match lift_agv.py's carbon finish, including its gamma conversion.
+deck_finish = material('plate', 0x26292d, .13, .46)
+deck_rgba = [(v/255)**2.2 for v in bytes.fromhex('26292d')] + [1]
+deck_finish.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = deck_rgba
+deck_finish.diffuse_color = deck_rgba
 material('rubber', 0x121516, 0, .80)
 material('steel', 0x8b9197, .78, .34)
 material('glass', 0x131f26, .24, .16)
 material('red', 0xe02b22, .05, .32)
 material('gold', 0xffbe24, .08, .42)
-material('green', 0x18e879, .04, .28, [.09, .72, .30])
 
 def part(name, mode, loc=(0, 0, 0)):
     o = bpy.data.objects.new(name, None)
@@ -302,32 +307,27 @@ def panel(name, mat, points, thickness, parent, sign=-1, offset=0):
     attach(o, name, mat, parent)
     return polish(o)
 
-corner = min(.185, min(L, W)/2-.06)
+corner = min(.118, min(L, W)/2-.06)
 body = part('BodyShell', 'shell')
-skirtTop = clear+(H-clear)*.30
+skirtTop = clear+(H-clear)*.22
 shoulderTop = clear+(H-clear)*.855
 
 # Black impact skirt, orange shoulder, carbon upper cover share one contour.
 skirt = ring('Lower impact skirt', 'rubber', [
-    (.466, clear), (.488, clear+(skirtTop-clear)*.04), (.4945, clear+(skirtTop-clear)*.16),
-    (.4960, clear+(skirtTop-clear)*.34), (.4955, clear+(skirtTop-clear)*.62),
-    (.4910, clear+(skirtTop-clear)*.82), (.4820, clear+(skirtTop-clear)*.95),
-    (.4700, skirtTop)], body, 72, corner, caps=True)
+    (.478, clear), (.502, clear+.004), (.512, clear+.009),
+    (.5125, clear+.015), (.510, clear+.018), (.504, clear+.020),
+    (.511, clear+.023), (.512, clear+.027), (.508, skirtTop-.003),
+    (.498, skirtTop)], body, 96, corner, caps=True)
 shoulder = shell_from_parts('Moulded orange shoulder', [
-    (.4590, skirtTop-.004), (.4840, skirtTop-.001), (.4940, skirtTop+.002),
-    (.4980, skirtTop+.006), (.5000, clear+(H-clear)*.36), (.5000, clear+(H-clear)*.55),
-    (.4975, clear+(H-clear)*.69), (.4920, clear+(H-clear)*.77),
-    (.4830, clear+(H-clear)*.82), (.4720, clear+(H-clear)*.848), (.4600, shoulderTop),
-], ['orange']*(10), 72, corner, body)
+    (.485, skirtTop-.003), (.498, skirtTop), (.5, skirtTop+.006),
+    (.5, shoulderTop-.019), (.498, shoulderTop-.009),
+    (.492, shoulderTop-.003), (.483, shoulderTop),
+], ['orange']*6, 96, corner, body)
 cover = shell_from_parts('Carbon upper cover', [
-    (.4480, shoulderTop-.0015), (.4540, shoulderTop+.0015), (.4560, clear+(H-clear)*.885),
-    (.4530, clear+(H-clear)*.920), (.4470, clear+(H-clear)*.952),
-    (.4380, clear+(H-clear)*.980), (.4290, clear+(H-clear)*.994), (.4320, H),
-], ['carbon']*7, 72, corner, body)
-# Green guide strip rides proud of the painted lower edge.
-band = ring('Green status strip', 'green', [
-    (.4968, skirtTop-.0062), (.4992, skirtTop-.0052), (.4992, skirtTop-.0028),
-    (.4968, skirtTop-.0018)], body, 72, corner)
+    (.479, shoulderTop-.002), (.481, shoulderTop+.001),
+    (.468, H-.006), (.456, H-.001), (.446, H),
+], ['carbon']*4, 96, corner, body)
+
 
 under = part('Undertray', 'shell')
 # Closed tub: the top cap seals the view from below up to the cover.
@@ -336,30 +336,6 @@ pan = shell_from_parts('Closed lower pan', [
 ], ['carbon']*3, 48, corner, under)
 
 # Exposed drive wheels sit in machined arches, as on the latent AGV.
-def arc_band(name, mat, profile, parent, a0, a1, segments=28, corner=None):
-    """Open lofted band: a fascia that follows the rounded body contour."""
-    rows = len(profile)
-    verts = []
-    for i in range(segments+1):
-        angle = a0+(a1-a0)*i/segments
-        for radius, z in profile:
-            x, y = rectangular_contour(angle, radius, corner)
-            verts.append((x, y, z))
-    faces = []
-    for i in range(segments):
-        for j in range(rows-1):
-            b, n = i*rows+j, (i+1)*rows+j
-            faces.append((b, n, n+1, b+1))
-    faces.append(tuple(range(rows)))
-    faces.append(tuple(segments*rows+j for j in reversed(range(rows))))
-    data = bpy.data.meshes.new(name)
-    data.from_pydata(verts, [], faces)
-    data.update()
-    o = bpy.data.objects.new(name, data)
-    scene.collection.objects.link(o)
-    attach(o, name, mat, parent)
-    return polish(o)
-
 def arch_rim(name, mat, centre, radius_in, radius_out, y0, y1, parent, seg=32):
     verts = []
     for i in range(seg+1):
@@ -384,7 +360,7 @@ def arch_rim(name, mat, centre, radius_in, radius_out, y0, y1, parent, seg=32):
 
 for side in [-1, 1]:
     # Each shell gets its own cut offsets so the machined walls never coincide.
-    for index, shell in enumerate((skirt, shoulder, band, pan)):
+    for index, shell in enumerate((skirt, shoulder, pan)):
         inner = (track-tread)/2-.009-index*.0035
         cavity = W/2-inner+.055
         centre = side*(inner+cavity/2)
@@ -397,8 +373,8 @@ for side in [-1, 1]:
                            (D+.014-index*.002, cavity+.0006, r+.020), .004)
         boolean(shell, arch, 'Machined')
         boolean(shell, slot, 'Machined')
-    arch_rim('Wheel arch trim', 'carbon', 0, r+.004, r+.018,
-             side*(W/2-.0015), side*(W/2+.0025), body, 32)
+    arch_rim('Wheel arch trim', 'carbon', 0, r+.002, r+.023,
+             side*(W/2-.016), side*(W/2+.003), body, 24)
 
 # Bearing seat between the fixed skirt and the rotating deck.
 bearing = part('BearingCover', 'bodyTop', (0, 0, H))
@@ -406,28 +382,37 @@ cylinder('Bearing base', 'carbon', (0, 0, .008), .238, .016, bearing, vertices=4
 cylinder('Bearing seal', 'rubber', (0, 0, .0185), .222, .005, bearing, vertices=48, edge=0)
 cylinder('Bearing hub', 'steel', (0, 0, .023), .128, .004, bearing, vertices=40, edge=.0008)
 
-guide = part('LiftGuide', 'bodyTop', (-.395, 0, H))
-cylinder('Guide post', 'carbon', (0, 0, .0305), .019, .057, guide, vertices=24, edge=.0015)
+guide = part('LiftGuide', 'liftGuide', (-.395, 0, H))
+# Keep the full guide below the underside of the lowered rotating plate.
+guide_top = PZ-H-.004
+post_bottom = .002
+collar_depth = .006
+post_top = guide_top-collar_depth
+cylinder('Guide post', 'carbon', (0, 0, (post_bottom+post_top)/2), .019,
+         post_top-post_bottom, guide, vertices=24, edge=.0015)
 cylinder('Guide boot', 'rubber', (0, 0, .006), .026, .012, guide, vertices=24, edge=.0012)
-cylinder('Guide collar', 'steel', (0, 0, PZ-H-.006), .021, .006, guide, vertices=24, edge=.0008)
+cylinder('Guide collar', 'steel', (0, 0, guide_top-collar_depth/2), .021,
+         collar_depth, guide, vertices=24, edge=.0008)
 
 # Front operator fascia wraps the painted shell instead of a flat bolted plate.
-front = part('FrontControls', 'front', (0, 0, .1223))
-arc_band('Operator fascia', 'carbon', [
-    (.4830, -.0390), (.4970, -.0382), (.5012, -.0200), (.5012, .0180),
-    (.4980, .0330), (.4930, .0385), (.4860, .0390),
-], front, math.pi-.525, math.pi+.525, 28, corner)
-for lateral in [.180, .216]:
-    for height in [-.016, .016]:
-        cylinder('Service socket', 'rubber', (-.5180, lateral, height), .012, .0066, front, 'x', 28, .0008)
-        cylinder('Socket rim', 'steel', (-.5218, lateral, height), .0132, .0012, front, 'x', 28, 0)
-        cylinder('Socket key', 'carbon', (-.5165, lateral, height), .0056, .0015, front, 'x', 16, 0)
-box('Maintenance hatch', 'rubber', (-.5195, -.030, -.004), (.004, .100, .028), front, .003)
-box('Hatch label', 'steel', (-.5212, -.030, -.012), (.0012, .048, .005), front, 0)
-cylinder('Emergency bezel', 'carbon', (-.5235, -.222, 0), .036, .008, front, 'x', 32, .0012)
-cylinder('Emergency collar', 'gold', (-.5270, -.222, 0), .029, .008, front, 'x', 32, .001)
-cylinder('Emergency button', 'red', (-.5305, -.222, 0), .020, .010, front, 'x', 32, .0015)
-cylinder('Buzzer cap', 'carbon', (-.5210, -.115, -.025), .010, .0045, front, 'x', 20, .0008)
+front = part('FrontControls', 'front', (-L/2, 0, skirtTop))
+# Sloping shoulders leave the orange central sensor surround exposed.
+profile = [(-.303, -.002), (-.303, .067), (-.129, .067),
+           (-.086, .031), (-.078, .029), (.078, .029),
+           (.086, .031), (.129, .067), (.303, .067), (.303, -.002)]
+fascia = panel('Recessed service panel', 'carbon', profile, .015, front, -1, .008)
+bevel(fascia, .0025, 3)
+box('Navigation window', 'glass', (-.002, 0, .067), (.012, .094, .046), front, .005)
+for lateral in [.219, .256]:
+    for height in [.016, .045]:
+        cylinder('Socket seat', 'rubber', (-.008, lateral, height), .011, .003, front, 'x', 20, 0)
+        cylinder('Socket rim', 'steel', (-.010, lateral, height), .008, .002, front, 'x', 20, 0)
+        cylinder('Socket key', 'rubber', (-.011, lateral, height), .006, .002, front, 'x', 16, 0)
+for side in [-1, 1]:
+    cylinder('Panel screw', 'rubber', (-.007, side*.285, .041), .0045, .003, front, 'x', 12, 0)
+for name, mat, x, radius in [('bezel','rubber',-.009,.032), ('collar','carbon',-.015,.024),
+                              ('button','red',-.022,.016)]:
+    cylinder('Emergency '+name, mat, (x, -.218, .032), radius, .008, front, 'x', 32, .001)
 
 rear = part('RearSensor', 'rear', (L/2-.004, 0, clear+(H-clear)*.50))
 panel('Rear scanner housing', 'carbon', [
@@ -442,41 +427,43 @@ for side in [-1, 1]:
     wheel = part('DriveWheel'+('Left' if side > 0 else 'Right'), 'wheel', (0, 0, 0))
     out = -side
     cylinder('Drive tread', 'rubber', (0, 0, 0), r, tread, wheel, 'y', 40, .002)
-    cylinder('Wheel face', 'carbon', (0, out*(tread/2+.0012), 0), r*.965, .0025, wheel, 'y', 40, .0012)
-    cylinder('Wheel boss', 'carbon', (0, out*(tread/2+.0034), 0), r*.80, .0035, wheel, 'y', 40, .0012)
-    for i in range(8):
-        a = math.tau*i/8+math.pi/8
-        cylinder('Wheel bolt', 'steel',
-                 (r*.64*math.cos(a), out*(tread/2+.0052), r*.64*math.sin(a)),
-                 .0048, .002, wheel, 'y', 10, 0)
-    cylinder('Wheel hub', 'carbon', (0, out*(tread/2+.0034), 0), r*.30, .0042, wheel, 'y', 24, .001)
+    cylinder('Wheel face', 'carbon', (0, out*(tread/2+.0012), 0), r*.954, .0025, wheel, 'y', 40, .0012)
+    cylinder('Wheel boss', 'wheelFace', (0, out*(tread/2+.0034), 0), r*.76, .0035, wheel, 'y', 40, .0012)
+    for i in range(10):
+        a = math.tau*i/10+math.pi/10
+        cylinder('Wheel bolt', 'rubber',
+                 (r*.75*math.cos(a), out*(tread/2+.0052), r*.75*math.sin(a)),
+                 .003, .002, wheel, 'y', 6, 0)
+    box('Wheel index', 'orange', (.034, out*(tread/2+.006), 0), (.031, .002, .009), wheel, .0008)
     caster = part('Caster'+('Front' if side > 0 else 'Rear'), 'caster', (side*p['wheelBase']/2, 0, .027))
-    cylinder('Support roller', 'rubber', (0, 0, 0), .027, .036, caster, 'y', 16, .001)
+    cylinder('Support roller', 'rubber', (0, 0, 0), .027, .036, caster, 'y', 12, .001)
 
 # Lift deck: the origin is the top face, so runtime scaling anchors the surface.
 plate = part('LoadPlate', 'plate', (0, 0, PZ+PT))
 deckTop = PZ+PT
-deck = prism('Dark lift plate', [
+deck = prism('Satin lift plate', [
     (-PT, PL-.007, PW-.007, PR-.004), (-PT+.0025, PL, PW, PR),
     (-.0025, PL, PW, PR), (0, PL-.006, PW-.006, PR-.0035),
-], ['plate']*3)
+], ['carbon', 'carbon', 'plate'])
 deck.parent = plate
-pocket = cylinder('CUT central pocket', 'carbon', (0, 0, deckTop-PT*.33), .104, PT*.66, None, vertices=48, edge=0)
+pocket = cylinder('CUT central pocket', 'carbon', (0, 0, deckTop-PT*.30), .104, PT*.72, None, vertices=48, edge=0)
 pocket['cutter'] = True
 boolean(deck, pocket, 'Machined')
 ring('Pocket liner', 'rubber', [(.0985, -.0105), (.1032, -.0105), (.1032, -.0012), (.0985, -.0012)], plate, 48)
-cylinder('Pocket floor', 'carbon', (0, 0, -.0108), .098, .0018, plate, vertices=48, edge=0)
-box('Deck handle', 'carbon', (0, 0, -.0064), (.030, .168, .0075), plate, .003)
-for offset in [-.072, .072]:
-    cylinder('Handle post', 'steel', (0, offset, -.008), .006, .012, plate, 'z', 16, 0)
-for side in [-1, 1]:
-    cutter = cutter_cube('CUT deck slot', (.268, side*.108, deckTop-.005), (.168, .042, .014), .007)
-    boolean(deck, cutter, 'Machined')
-    box('Slot liner', 'carbon', (.268, side*.108, -.0078), (.160, .034, .006), plate, .002)
-cylinder('Deck gasket', 'rubber', (0, 0, -PT-.0007), .330, .0012, plate, vertices=48, edge=0)
-cylinder('Deck hub', 'carbon', (0, 0, -PT-.0095), .212, .018, plate, vertices=48, edge=.0015)
-cylinder('Hub ring', 'steel', (0, 0, -PT-.0016), .146, .0014, plate, vertices=40, edge=0)
-cylinder('Hub seal', 'rubber', (0, 0, -PT-.0192), .196, .0024, plate, vertices=48, edge=0)
+cylinder('Pocket floor', 'plate', (0, 0, -.0108), .098, .0018, plate, vertices=48, edge=0)
+box('Recess trim', 'rubber', (0, 0, -.008), (.093, .161, .005), plate, .002)
+box('Inset centre cover', 'insert', (0, 0, -.005), (.082, .150, .003), plate, .001)
+slot_x = PL*.31
+cutter = cutter_cube('CUT deck slot', (slot_x, 0, deckTop-.005), (.054, .120, .014), .006)
+boolean(deck, cutter, 'Machined')
+box('Slot liner', 'rubber', (slot_x, 0, -.008), (.052, .118, .005), plate, .002)
+for i in range(12):
+    angle = math.tau*i/12
+    x, y = .195*math.cos(angle), .195*math.sin(angle)
+    cylinder('Flush fastener', 'carbon', (x, y, 0), .006, .0008, plate, vertices=8, edge=0)
+ring('Stepped deck hub', 'carbon', [
+    (.196, -PT-.0204), (.196, -PT-.015), (.212, -PT-.015), (.212, -PT+.0005),
+], plate, segments=32, caps=True)
 
 # Pack the supplied reference into the editable source.
 ref = Path('E:/工业数字孪生开发工作辅助体系/真实设备图/海康潜伏式 AMR.png')

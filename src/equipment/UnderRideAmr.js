@@ -1,4 +1,3 @@
-import {mapLampHeight, tintVehicleLamp} from './vehicleLamp.js';
 import {
   Group, Mesh, BufferGeometry, Float32BufferAttribute, MeshStandardMaterial,
   CylinderGeometry, Matrix4,
@@ -51,8 +50,7 @@ function mergeByMaterial(parent) {
     if (node.isMesh && !node.userData.dynamic) nodes.push(node);
   });
   for (const node of nodes) {
-    const lamp = node.geometry.attributes.lampHeight ? '#lamp' : '';
-    const key = node.material.uuid+lamp;
+    const key = node.material.uuid;
     const matrix = new Matrix4().multiplyMatrices(toLocal, node.matrixWorld);
     const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
     geometry.applyMatrix4(matrix);
@@ -119,7 +117,6 @@ export function createUnderRideAmr(options = {}) {
   addSurfaceGrain(materials.carbon, .5);
   addSurfaceGrain(materials.rubber, .3);
   addSurfaceGrain(materials.plate, .22);
-  tintVehicleLamp(materials.green, 'green');
 
   const baseGroup = new Group();
   baseGroup.name = 'Base';
@@ -171,6 +168,10 @@ export function createUnderRideAmr(options = {}) {
         heightOf(y),
         z*p.width/base.width);
       for (const mesh of source.meshes) vertices.push({mesh, sx: 1, sy: 1, sz: 1});
+    } else if (mode==='liftGuide') {
+      const guideScale = (p.plateHeight-p.baseHeight-.004)/(base.plateHeight-base.baseHeight-.004);
+      group.position.set(x*p.length/base.length, p.baseHeight, z*p.width/base.width);
+      for (const mesh of source.meshes) vertices.push({mesh, sx: 1, sy: guideScale, sz: 1});
     } else if (mode==='bodyTop') {
       group.position.set(x*p.length/base.length, p.baseHeight+(y-base.baseHeight), z*p.width/base.width);
       for (const mesh of source.meshes) vertices.push({mesh, sx: 1, sy: 1, sz: 1});
@@ -199,7 +200,6 @@ export function createUnderRideAmr(options = {}) {
       geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
       geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
       geometry.setAttribute('uv', new Float32BufferAttribute(mesh.uv.slice(), 2));
-      if (mesh.material==='green') mapLampHeight(geometry);
       const object = new Mesh(geometry, materials[mesh.material]);
       object.name = mesh.material;
       group.add(object);

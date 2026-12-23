@@ -60,7 +60,7 @@ assert(devices.every(device=>device.parent.parent===scene&&scene.zones.some(zone
 for(const [i,device] of devices.entries()) for(const other of devices.slice(i+1)){
  assert(!device.userData.sceneBounds.intersectsBox(other.userData.sceneBounds),`${device.name} intersects ${other.name}`);
 }
-assert.equal(scene.parts.lifts.length,6);
+assert.equal(scene.parts.lifts.length,7);
 assert(scene.parts.lifts.every(lift=>lift.liftHeight>0));
 scene.reset();
 assert(scene.parts.lifts.every(lift=>lift.liftHeight===0));
@@ -95,3 +95,4 @@ assert(crane.parts.ropes.every(r=>r.parent===crane.parts.travel&&r.userData.dyna
 const asyncScene=await createWarehouseSceneAsync();assert.equal(asyncScene.slots.length,336);let batches=0;asyncScene.traverse(o=>{if(o.isInstancedMesh&&o.userData.slotIds){batches++;assert.equal(o.count,o.userData.slotIds.length);}});assert.equal(batches,6);E.disposeModel(asyncScene);
 for(const obj of[pal,fork,crane,scene,roller,chain,transfer,low,tall])E.disposeModel(obj);
 fs.mkdirSync('docs',{recursive:true});fs.writeFileSync('docs/test-report.json',JSON.stringify({passed:true,checks:['All factories return THREE.Group','All mesh vertices finite','Finite nonzero world bounds','Pallet dimensions configurable','Fork three-stage positive/negative travel','Crane limits and retract interlock','Pause','336 unique storage locations','Sequential motion completes','Two-strand chain conveyor with synchronized links','Two distinct lift transfer stations aligned with their infeed conveyors','Conveyor and transfer movement','15m/20m configurations','All reference equipment laid out with separated bounds','Scene lift animation and reset','Safe disposal'],models:report},null,2));console.log(`PASS: ${report.length} exported factories, 25 equipment types in the combined scene, and motion checks`);
+

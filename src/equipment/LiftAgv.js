@@ -1,5 +1,5 @@
 import {mapLampHeight, tintVehicleLamp} from './vehicleLamp.js';
-import {Group,Mesh,BoxGeometry,CylinderGeometry,BufferGeometry,Float32BufferAttribute,
+import {Group,Mesh,CylinderGeometry,BufferGeometry,Float32BufferAttribute,
   MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three';
 import {batchSolidTrim,disposeModel,optimizeStaticTree} from '../core.js';
 import {positive,clamp} from '../parameters.js';
@@ -42,7 +42,6 @@ export function createLiftAgv(options={}){
     parent.add(obj);
     return obj;
   };
-  const box=(g,m,x,y,z,a,d,c)=>mesh(g,new BoxGeometry(a,d,c),m,x,y,z);
   const disc=(g,m,x,y,z,r,d,n=32)=>mesh(g,new CylinderGeometry(r,r,d,n),m,x,y,z);
   const base=group('Chassis'),turntable=group('Turntable'),lift=group('Lift');
   base.scale.set(width/.8,b/.223,length/1.02);
@@ -59,22 +58,12 @@ export function createLiftAgv(options={}){
     }
   }
 
-  // Circular bearing and the supports visible under the flange.
+  // Two discs support the fixed barrel without separate trim or fasteners.
   const seat=b+.094, top=seat+h;
-  disc(turntable,'rubber',0,b+.008,0,turnRadius*.85,.016);
-  disc(turntable,'steel',0,b+.038,0,radius*.82,.044);
-  for(const s of [-1,1]){
-    box(turntable,'carbon',s*turnRadius*.64,b+.044,0,.066,.056,turnRadius*.95);
-    box(turntable,'steel',s*turnRadius*.47,b+.04,turnRadius*.42,.036,.048,.049);
-  }
-  disc(turntable,'carbon',0,b+.067,0,turnRadius,.014,48);
-  disc(turntable,'rubber',0,b+.077,0,radius+.045,.006);
-  disc(turntable,'carbon',0,b+.087,0,radius+.035,.014);
-  for(let i=0;i<16;i++){
-    const a=i*Math.PI/8;
-    disc(turntable,'steel',(radius+.017)*Math.cos(a),seat+.004,(radius+.017)*Math.sin(a),.006,.008,6);
-    if(i%2===0)disc(turntable,'steel',(radius+.068)*Math.cos(a),b+.076,(radius+.068)*Math.sin(a),.004,.004,8);
-  }
+  const flangeHeight=.034;
+  const baseDepth=seat-b-flangeHeight;
+  disc(turntable,'rubber',0,b+baseDepth/2,0,turnRadius*.85,baseDepth);
+  disc(turntable,'carbon',0,seat-flangeHeight/2,0,turnRadius,flangeHeight,48);
   // Keep the sliding sleeve inside a hollow barrel throughout its stroke.
   function sleeve(mat,outer,inner,y,depth){
     const barrel=new Shape();
@@ -90,20 +79,16 @@ export function createLiftAgv(options={}){
   disc(lift,'graphite',0,top-(stroke+.032)/2,0,radius-.009,stroke+.032,36);
   disc(lift,'rubber',0,top+.005,0,radius+.012,.01);
 
-  // Rounded rectangular load plate with a shallow center pocket and bolt holes.
+  // Rounded rectangular load plate with a shallow center pocket.
   const plate=new Shape(),a=w/2,c=l/2,r=.048;
   plate.moveTo(-a+r,-c);
   plate.lineTo(a-r,-c);plate.quadraticCurveTo(a,-c,a,-c+r);
   plate.lineTo(a,c-r);plate.quadraticCurveTo(a,c,a-r,c);
   plate.lineTo(-a+r,c);plate.quadraticCurveTo(-a,c,-a,c-r);
   plate.lineTo(-a,-c+r);plate.quadraticCurveTo(-a,-c,-a+r,-c);
-  function hole(x,z,d){
-    const path=new Path();
-    path.absarc(x,z,d,0,Math.PI*2,true);
-    plate.holes.push(path);
-  }
-  hole(0,0,radius*.67);
-  for(const x of [-1,1])for(const z of [-1,1])hole(x*w*.24,z*l*.24,.008);
+  const pocket=new Path();
+  pocket.absarc(0,0,radius*.67,0,Math.PI*2,true);
+  plate.holes.push(pocket);
   const deck=mesh(lift,new ExtrudeGeometry(plate,{depth:.018,bevelEnabled:false,curveSegments:12}),
     'carbon',0,top+.01,0);
   deck.rotation.x=-Math.PI/2;
