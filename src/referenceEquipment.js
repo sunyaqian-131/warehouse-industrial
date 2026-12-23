@@ -12,14 +12,23 @@ import { createPalletShuttle } from "./equipment/PalletShuttle.js";
 import { createReciprocatingLift } from "./equipment/ReciprocatingLift.js";
 import { createRailGuidedVehicle } from "./equipment/RailGuidedVehicle.js";
 
+import { createRollerAgv } from "./equipment/RollerAgv.js";
+
+import { createStackerAgv } from "./equipment/StackerAgv.js";
+
+import { createReachAgv } from "./equipment/ReachAgv.js";
+
 export const referenceEquipment = [
+  ["reach-agv", "前移式无人叉车", createReachAgv, "vehicles"],
+  ["stacker-agv", "堆高式无人叉车", createStackerAgv, "vehicles"],
+  ["pallet-truck-agv", "搬运式无人叉车", createPalletTruckAgv, "vehicles"],
+  ["roller-agv", "双层辊筒式 AGV", createRollerAgv, "vehicles"],
   ["single-mast", "单立柱堆垛机", createSingleMastStacker, "stacking"],
   ["goods-lift", "提升机（带护栏）", createGoodsLift, "stacking"],
   ["reciprocating-lift", "往复提升机", createReciprocatingLift, "stacking"],
   ["under-ride-agv", "潜伏式 AGV", createUnderRideAgv, "vehicles"],
   ["under-ride-amr", "潜伏式 AMR", createUnderRideAmr, "vehicles"],
   ["lift-agv", "顶升式 AGV", createLiftAgv, "vehicles"],
-  ["pallet-truck-agv", "托盘搬运式 AGV", createPalletTruckAgv, "vehicles"],
   ["heavy-agv", "25 吨重载 AGV", createHeavyDutyAgv, "vehicles"],
   ["pallet-shuttle", "两向穿梭车", createPalletShuttle, "shuttles"],
   ["four-way-shuttle", "四向穿梭车", createFourWayShuttle, "shuttles"],
@@ -31,6 +40,8 @@ export const referenceEquipment = [
   label,
   create,
   category,
+  ...(id === "roller-agv" ? { triangleLimit: 6000, meshLimit: 18, drawLimit: 18 } : {}),
+  ...(id === "reach-agv" ? { triangleLimit: 4500, meshLimit: 18, drawLimit: 18 } : {}),
   ...(id === "rgv" ? { triangleLimit: 4500, meshLimit: 18, drawLimit: 18 } : {}),
   ...(id === "under-ride-amr" ? { triangleLimit: 16000, meshLimit: 24, drawLimit: 24 } : {}),
   ...(id === "pallet-truck-agv" ? { triangleLimit: 12000, meshLimit: 24, drawLimit: 24 } : {}),

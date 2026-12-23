@@ -18,10 +18,19 @@
   </select>
  </label>
  <label v-if="fork">{{model?.goToShelf?'取箱臂伸出':'货叉伸出'}} · {{state.fork.toFixed(2)}} m<input aria-label="货叉" type="range" :min="fork.minExtension ?? -fork.maxExtension" :max="fork.maxExtension" :step="model?.goToShelf ? .01 : .05" :value="state.fork" @input="extend"/></label>
- <label v-if="model?.setTravel">轨道行走<input aria-label="轨道行走" type="range" :min="-model.userData.parameters.travelRange" :max="model.userData.parameters.travelRange" step=".05" :value="model.travelPosition" @input="travelShuttle"/></label>
+ <template v-if="model?.setRollerSpeed">
+  <label v-for="(name,level) in {upper:'上层辊筒',lower:'下层辊筒'}" :key="level">{{name}}
+   <select :aria-label="name" :value="model.rollerSpeeds[level]" @change="model.setRollerSpeed(level, Number($event.target.value));paused=false;invalidate()"><option value="0">停止</option><option value="0.18">正转</option><option value="-0.18">反转</option></select>
+  </label>
+  <label>料箱<select aria-label="料箱位置" :value="model.loadLevel" @change="model.setLoad($event.target.value);invalidate()"><option value="lower">下层</option><option value="upper">上层</option><option value="none">空载</option></select></label>
+  <button @click="model.setIndicator(!model.indicatorOn);invalidate()">角灯开关</button>
+ </template>
+ <label v-if="model?.setTravel">{{(model.setRollerSpeed || model.setReach || selected==='stacker-agv')?'车体行走':'轨道行走'}}<input aria-label="轨道行走" type="range" :min="-model.userData.parameters.travelRange" :max="model.userData.parameters.travelRange" step=".05" :value="model.travelPosition" @input="travelShuttle"/></label>
+ <label v-if="model?.setReach">门架前移<input aria-label="门架前移" type="range" min="0" :max="model.userData.parameters.reachStroke" step=".01" :value="model.targetReach" @input="model.setReach(Number($event.target.value));paused=false;invalidate()"/></label>
+ <label v-if="(selected==='stacker-agv' || model?.setReach) && model?.setLift">货叉高度<input aria-label="货叉高度" type="range" min="0" :max="model.userData.parameters.stroke" step=".01" :value="model.targetLift" @input="model.setLift(Number($event.target.value));paused=false;invalidate()"/></label>
  <label v-if="model?.setRotation">顶板旋转 · {{plateAngle.toFixed(0)}}°<input aria-label="顶板旋转" type="range" min="-180" max="180" step="5" :value="plateAngle" @input="rotatePlate"/></label>
  <div class="buttons"><button @click="demo" :disabled="!model?.demo">顺序演示</button><button @click="paused=!paused">{{paused?'继续':'暂停'}}</button><button @click="reset">复位</button><button @click="fit">适配视角</button></div>
- <label v-if="!model?.goToShelf && !model?.setStatus && selected!=='lift-agv' && !model?.setRotation" class="check"><input type="checkbox" v-model="running"/> 输送演示</label><button v-if="model?.setLift && !model?.goToShelf" @click="toggleLift">顶升 / 回落</button>
+ <label v-if="!model?.setReach && selected!=='stacker-agv' && !model?.goToShelf && !model?.setRollerSpeed && !model?.setStatus && selected!=='lift-agv' && !model?.setRotation" class="check"><input type="checkbox" v-model="running"/> 输送演示</label><button v-if="!model?.setReach && selected!=='stacker-agv' && model?.setLift && !model?.goToShelf" @click="toggleLift">顶升 / 回落</button>
  <p class="status">{{status}}</p><div class="note"><b>工程可视化 · 尺寸可配置</b><p>默认架高18米、单托载荷需求1000kg。托盘1200×1000×150mm，尺寸及结构暂定。未做制造与承载校核。</p></div><p class="stats">{{stats}} 个三角面</p>
  </aside></main>
 </template>
@@ -29,6 +38,7 @@
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {setFinishes} from './finishes.js';
+import {triggerRef} from 'vue';
 const plateAngle=ref(0);
 let reflections, keyLight;
 function lightStudio(){
@@ -254,7 +264,7 @@ function chooseShelf(e){
 }
 function travelShuttle(e){model.value.setTravel(Number(e.target.value));paused.value=false;invalidate();}
 function toggleLift(){const obj=model.value;if(obj.setDirection && obj.demoRunning){obj.reset();}obj.setLift(obj.targetLift>0?0:obj.userData.parameters.stroke);paused.value=false;invalidate();}
-function reset(){model.value.reset?.();fork.value?.setExtension(0);paused.value=false;updateUI(performance.now(),true);invalidate();}
+function reset(){model.value.reset?.();if(model.value.setRollerSpeed)triggerRef(model);fork.value?.setExtension(0);paused.value=false;updateUI(performance.now(),true);invalidate();}
 function updateUI(t,force=false){if(!force&&t-lastUI<250)return;lastUI=t;plateAngle.value=(model.value?.rotationAngle??0)*180/Math.PI;const s=crane.value?.state||{x:0,y:0,fork:fork.value?.extension||0};if(['x','y','fork'].some(k=>state.value[k]!==s[k]))state.value={x:s.x,y:s.y,fork:s.fork};if(stats.value!==renderer.info.render.triangles)stats.value=renderer.info.render.triangles;}
 function active(){return !dead&&inView&&!document.hidden;}
 function startLoop(){if(!raf&&renderer&&active())raf=requestAnimationFrame(tick);}
