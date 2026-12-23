@@ -14,12 +14,13 @@ import { createRailGuidedVehicle } from "./equipment/RailGuidedVehicle.js";
 
 import { createRollerAgv } from "./equipment/RollerAgv.js";
 
-import { createStackerAgv } from "./equipment/StackerAgv.js";
+import { createStackerAgv, createHaitianStackerAgv } from "./equipment/StackerAgv.js";
 
 import { createReachAgv } from "./equipment/ReachAgv.js";
 
 export const referenceEquipment = [
   ["reach-agv", "前移式无人叉车", createReachAgv, "vehicles"],
+  ["haitian-stacker-agv", "海天堆高式无人叉车", createHaitianStackerAgv, "vehicles"],
   ["stacker-agv", "堆高式无人叉车", createStackerAgv, "vehicles"],
   ["pallet-truck-agv", "搬运式无人叉车", createPalletTruckAgv, "vehicles"],
   ["roller-agv", "双层辊筒式 AGV", createRollerAgv, "vehicles"],
@@ -41,7 +42,9 @@ export const referenceEquipment = [
   create,
   category,
   ...(id === "roller-agv" ? { triangleLimit: 6000, meshLimit: 18, drawLimit: 18 } : {}),
-  ...(id === "reach-agv" ? { triangleLimit: 4500, meshLimit: 18, drawLimit: 18 } : {}),
+  ...(id === "haitian-stacker-agv" ? { triangleLimit: 4500, meshLimit: 19, drawLimit: 19 } : {}),
+  ...(id === "stacker-agv" ? { triangleLimit: 3600, meshLimit: 20, drawLimit: 20 } : {}),
+  ...(id === "reach-agv" ? { triangleLimit: 8500, meshLimit: 21, drawLimit: 21 } : {}),
   ...(id === "rgv" ? { triangleLimit: 4500, meshLimit: 18, drawLimit: 18 } : {}),
   ...(id === "under-ride-amr" ? { triangleLimit: 16000, meshLimit: 24, drawLimit: 24 } : {}),
   ...(id === "pallet-truck-agv" ? { triangleLimit: 12000, meshLimit: 24, drawLimit: 24 } : {}),

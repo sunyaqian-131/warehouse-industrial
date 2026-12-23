@@ -8,7 +8,7 @@ const plans = [
     ['belt-conveyor','rgv'],
   ]},
   {id:'vehicles',label:'AGV',direction:[.45,.99,-1.6],rows:[
-    ['heavy-agv','under-ride-agv','lift-agv','pallet-truck-agv','under-ride-amr','roller-agv','stacker-agv','reach-agv'],
+    ['heavy-agv','under-ride-agv','lift-agv','pallet-truck-agv','under-ride-amr','roller-agv','stacker-agv','reach-agv','haitian-stacker-agv'],
   ]},
   {id:'totes',label:'料箱、提升与穿梭',direction:[1.45,.77,-.96],rows:[
     ['single-mast','goods-lift'],
@@ -23,7 +23,7 @@ function batchArea(area, devices) {
   for(const device of devices) {
     function collect(node) {
       if (node === device.parts.lift || node.userData.dynamic) return;
-      if (node.isMesh && node.material.isMeshStandardMaterial) {
+      if (node.isMesh && node.material.isMeshStandardMaterial && !node.material.map) {
         const {metalness,roughness,emissive,emissiveIntensity}=node.material;
         const key=`${metalness}:${roughness}:${emissive.getHex()}:${emissiveIntensity}`;
         if(!buckets.has(key)) buckets.set(key,{metalness,roughness,emissive,emissiveIntensity,meshes:[]});

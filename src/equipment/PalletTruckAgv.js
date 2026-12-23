@@ -1,3 +1,4 @@
+import {mountOperatorDisplay} from './operatorDisplay.js';
 import {Mesh,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial} from 'three';
 import {referenceKit} from './referenceParts.js';
 import asset from '../assets/palletTruckAgvBlenderAsset.js';
@@ -11,10 +12,10 @@ const modules=Object.fromEntries(asset.parts.map(part=>[part.name,{
 
 // Metres, +X along the forks. Only the straight shank changes length.
 export function createPalletTruckAgv(options={}){
-  const k=referenceKit('PalletTruckAgv',asset.parameters,options,{load:0xe6f3ff});
+  const k=referenceKit('PalletTruckAgv',{...asset.parameters,bodyDepthScale:.80},options,{load:0xe6f3ff});
   const {root,box,cyl,group,bevel,materials,parameters:p}=k;
   const {width:w,height:h,forkLength:l,forkWidth:f,forkSpacing:d}=p;
-  if(w<.53||h<1.8||l<.8||f<.10||d<=f||d+f>w)throw new RangeError('货叉或立柱安装空间不足');
+  if(p.bodyDepthScale<.62||p.bodyDepthScale>1||w<.53||h<1.8||l<.8||f<.10||d<=f||d+f>w)throw new RangeError('货叉或立柱安装空间不足');
   const body=group('PowerUnit'),forks=group('Forks'),mast=group('NavigationMast');
   const handle=group('Tiller');
   root.parts={body,forks,mast,handle};
@@ -55,7 +56,10 @@ export function createPalletTruckAgv(options={}){
     }
   }
   mount('PowerUnit',body);
+  body.scale.x=p.bodyDepthScale;
+  mast.position.x=-.097*(p.bodyDepthScale-1);
   handle.position.fromArray(modules.Tiller.position);
+  handle.position.x*=p.bodyDepthScale;
   mount('Tiller',handle);
   for(const s of [-1,1]){
     const z=s*d/2;
@@ -80,10 +84,7 @@ export function createPalletTruckAgv(options={}){
   screen.rotation.y=.25;
   bevel('dark',[0,0,0],[.071,.234,.342],.012,screen);
   box('rubber',[-.037,0,0],[.007,.193,.287],screen);
-  box('load',[-.042,0,0],[.004,.154,.245],screen);
-  box('blue',[-.045,.066,0],[.002,.007,.232],screen);
-  for(const z of [-.092,-.061,.09])
-    box('steel',[-.045,-.061,z],[.002,.009,.018],screen);
+  mountOperatorDisplay(screen,[-.0415,.006,0],.245,.154);
   for(const s of [-1,1])cyl('rubber',[0,.158,s*.127],.006,.089,'y',screen,8);
 
   screen.userData.mergeable=true;

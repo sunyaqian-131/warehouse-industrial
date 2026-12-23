@@ -60,7 +60,7 @@ assert(devices.every(device=>device.parent.parent===scene&&scene.zones.some(zone
 for(const [i,device] of devices.entries()) for(const other of devices.slice(i+1)){
  assert(!device.userData.sceneBounds.intersectsBox(other.userData.sceneBounds),`${device.name} intersects ${other.name}`);
 }
-assert.equal(scene.parts.lifts.length,9);
+assert.equal(scene.parts.lifts.length,10);
 assert(scene.parts.lifts.every(lift=>lift.liftHeight>0));
 scene.reset();
 assert(scene.parts.lifts.every(lift=>lift.liftHeight===0));
