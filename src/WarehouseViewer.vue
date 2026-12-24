@@ -110,12 +110,12 @@
       </template>
       <label v-if="model?.setTravel"
         >{{
-          model.setRollerSpeed || model.setReach || model?.userData.forkHeightControl
+          model.userData.freeTravel || model.setRollerSpeed || model.setReach || model?.userData.forkHeightControl
             ? "车体行走"
             : "轨道行走"
         }}<input
           :aria-label="
-            model.setRollerSpeed || model.setReach || model.userData.forkHeightControl
+            model.userData.freeTravel || model.setRollerSpeed || model.setReach || model.userData.forkHeightControl
               ? '车体行走'
               : '轨道行走'
           "
@@ -164,6 +164,16 @@
           :value="plateAngle"
           @input="rotatePlate"
       /></label>
+      <label v-if="model?.setPickupMode"
+        >取货模式<select
+          aria-label="取货模式"
+          :value="model.pickupMode"
+          @change="changePickupMode"
+        >
+          <option value="pull">拉取式</option>
+          <option value="drive-in">驶入式</option>
+        </select>
+      </label>
       <div class="buttons">
         <button @click="demo" :disabled="!model?.demo">顺序演示</button
         ><button @click="paused = !paused">{{ paused ? "继续" : "暂停" }}</button
@@ -171,6 +181,7 @@
       </div>
       <label
         v-if="
+          !model?.userData.freeTravel &&
           !model?.setReach &&
           !model?.userData.forkHeightControl &&
           !model?.goToShelf &&
@@ -525,6 +536,11 @@ function rotatePlate(e) {
   const obj = model.value;
   obj.setRotation((Number(e.target.value) * Math.PI) / 180);
   paused.value = false;
+  invalidate();
+}
+function changePickupMode(event) {
+  model.value.setPickupMode(event.target.value);
+  updateUI(performance.now(), true);
   invalidate();
 }
 function demo() {

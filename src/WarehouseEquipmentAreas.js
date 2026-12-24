@@ -9,6 +9,7 @@ const plans = [
   ]},
   {id:'vehicles',label:'AGV',direction:[.45,.99,-1.6],rows:[
     ['heavy-agv','under-ride-agv','lift-agv','pallet-truck-agv','under-ride-amr','roller-agv','stacker-agv','reach-agv','haitian-stacker-agv'],
+    ['heli-forklift','under-ride-fork-agv'],
   ]},
   {id:'totes',label:'料箱、提升与穿梭',direction:[1.45,.77,-.96],rows:[
     ['single-mast','goods-lift'],

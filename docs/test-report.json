@@ -140,6 +140,16 @@
       ]
     },
     {
+      "name": "createHeliForklift",
+      "meshes": 22,
+      "triangles": 8736,
+      "sizeMetres": [
+        4.053999900817871,
+        2.7625000622272493,
+        1.4447400090885163
+      ]
+    },
+    {
       "name": "createLiftAgv",
       "meshes": 13,
       "triangles": 7048,
@@ -330,13 +340,23 @@
       ]
     },
     {
+      "name": "createUnderRideForkAgv",
+      "meshes": 17,
+      "triangles": 5932,
+      "sizeMetres": [
+        1.232760026461929,
+        0.20124900345516206,
+        1.00600004196167
+      ]
+    },
+    {
       "name": "createWarehouseScene",
-      "meshes": 252,
-      "triangles": 137347,
+      "meshes": 291,
+      "triangles": 152015,
       "sizeMetres": [
         41.397071838378906,
         18.83000061184168,
-        23.2549991607666
+        26.199739456176758
       ]
     }
   ]
