@@ -88,6 +88,7 @@ chain.update(.1);
 const phase=chain.parts.flights[0].position.x;
 assert(phase>0);
 assert.equal(chain.parts.flights[1].position.x,phase);
+assert(chain.parts.flights.every(flight=>flight.children.length===1&&flight.children[0].isMesh&&!flight.children[0].isInstancedMesh));
 chain.running=false;chain.update(.1);
 assert(chain.parts.flights.every(flight=>flight.position.x===phase));
 const transfer=E.createLiftTransfer();transfer.setLift(999);for(let i=0;i<100;i++)transfer.update(.1);assert.equal(transfer.liftHeight,.12);assert.throws(()=>E.createDoubleDeepRack({height:15}));const low=E.createDoubleDeepRack({height:15,levels:6});assert.equal(low.slots.length,144);const tall=E.createWarehouseScene({rack:{height:20,levels:8,levelPitch:2.4}});assert.equal(tall.parts.crane.userData.parameters.height,20.35);

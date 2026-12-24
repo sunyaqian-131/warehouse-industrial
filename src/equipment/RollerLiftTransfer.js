@@ -23,7 +23,7 @@ export function createRollerLiftTransfer(options={}) {
   const rollerY=h-loweredGap-radius;
   const crossMemberTop=h-loweredGap-2*radius-Math.max(stroke,.08)-.037;
   if(crossMemberTop<=.1*h) throw Error('行程过大，顶升辊筒下方空间不足');
-  const chain=createChainConveyor({length:l,width:w,height:h,speed,chainSpacing,crossMemberTop});
+  const chain=createChainConveyor({length:l,width:w,height:h,speed,chainSpacing,crossMemberTop,detail:p.detail});
   root.add(chain);
   p.chainSpacing=chainSpacing;
 

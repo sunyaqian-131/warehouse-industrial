@@ -127,6 +127,57 @@ src/equipment/FourWayShuttle.js 将 Blender 制作的外壳、前面板、侧灯
 
 现有项目已有 Three.js 时，复制 `src/equipment/`、`core.js`、`parameters.js`；需要组合场景和统一入口时将 `src/` 一并复制。
 
+### 批量摆放同规格设备
+
+货架、输送线或停放的 AGV 需要重复摆放时，按设备型号、尺寸和初始状态分组。每组用 `instanceEquipment` 构建设备一次，再提交所有摆放位置。这样同一组共享几何和材质，每个零件批次只提交一次绘制。同一型号的设备分布在相隔较远的区域时，按区域拆批，让相机可以裁掉整个不可见区域。
+
+```js
+import { createUnderRideAgv, instanceEquipment } from './src/index.js';
+
+const layout = Array.from({ length: 100 }, (_, i) => ({
+  id: `agv-${i + 1}`,
+  position: [(i % 10) * 2, 0, Math.floor(i / 10) * 2],
+  rotationY: i % 2 ? Math.PI : 0,
+}));
+
+const fleet = instanceEquipment(() => createUnderRideAgv(), layout);
+scene.add(fleet);
+
+// 从 raycaster.intersectObject(fleet, true) 的命中结果取得设备编号。
+function equipmentId(hit) {
+  const count = hit.object.userData.instancesPerEquipment;
+  return layout[Math.floor(hit.instanceId / count)].id;
+}
+
+// 场景卸载时调用 fleet.dispose()，它会移除批次并释放设备资源。
+```
+
+`position` 使用米，`rotationY` 使用弧度，默认值为 0。批次使用工厂返回的新模型的当前姿态，适合固定摆放。需要每台独立行走、升降、伸叉或改变灯态时，继续使用单台工厂和现有控制接口。接入 Vue 时，同一视图共用一个 renderer 和渲染循环，设备对象用普通变量或 `shallowRef` 持有。
+
+在现有项目比较优化前后的 `renderer.info.render.calls`、`renderer.info.render.triangles` 和 `renderer.info.memory.geometries`。实例化减少构建、几何上传和绘制调用，同屏三角面仍随设备数量增加。全景三角面较高时，为远处设备使用低面数模型。
+
+### 立库全景轻量档
+
+双深横梁货架、双立柱堆垛机、链式输送线、动力辊筒输送线和钢平台默认使用轻量模型。原有尺寸参数可直接传入。需要单台近景细节时，可显式传入 `detail: 'full'`。组合场景可通过 `options.rack`、`options.crane`、`options.chain`、`options.roller` 和 `options.platform` 单独设置。
+
+| 设备 | 优化前三角面 | 当前默认三角面 | 主要部件与功能 |
+| --- | ---: | ---: | --- |
+| 双深横梁货架 | 18,788 | 4,620 | 货位坐标、立柱、横梁和斜撑 |
+| 双立柱堆垛机 | 9,372 | 1,456 | 立柱、载货台、三级货叉、行走和升降 |
+| 双链式输送线 | 79,784 | 1,968 | 两排深色矩形链板同步移动 |
+| 动力辊筒输送线 | 4,260 | 1,160 | 辊筒、机架和驱动组件 |
+| 钢平台 | 3,460 | 1,788 | 保留平台、栏杆和楼梯 |
+
+同规格货架和钢平台可在每个巷道或区域内用 `instanceEquipment` 批量摆放。根据业务状态设置输送机的 `running`，在设备运行、业务状态变化或相机交互时渲染。阴影开销较高的全景可缓存货架和平台的阴影，输送链节与辊筒可关闭实时投影。
+
+双链式输送线的默认链面也使用矩形链板。每排链板合并为一个网格，运行时按 `speed` 移动整排链板。辊筒式顶升移载机的进料链道复用同一个模型。
+
+双链式输送线的短款卧式减速电机通过薄安装板贴在出料端横梁底面。辊筒式顶升移载机沿用这套驱动，电机位于顶升辊床行程之外。动力辊筒输送线及链条式顶升移载机采用底置驱动。电机与轴端收进设备轮廓，方便接驳。
+
+动力辊筒输送线及链条式顶升移载机的支腿直接落在底板上。皮带输送线的电机和减速箱贴装于出料端侧梁底部，收进皮带下方。
+
+### 独立设备
+
 ```js
 import { createDoubleDeepRack } from './equipment/DoubleDeepRack.js';
 import { createDoubleMastStacker } from './equipment/DoubleMastStacker.js';

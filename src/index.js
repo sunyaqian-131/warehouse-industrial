@@ -13,6 +13,7 @@ export {createPallet} from './equipment/Pallet.js';
 export {createWarehouseScene} from './WarehouseScene.js';
 export {PARAMETERS} from './parameters.js';
 export {disposeModel} from './core.js';
+export {instanceEquipment} from './EquipmentInstances.js';
 export {createHeavyDutyAgv} from './equipment/HeavyDutyAgv.js';
 export {createSingleMastStacker} from './equipment/SingleMastStacker.js';
 export {createRollerLiftTransfer} from './equipment/RollerLiftTransfer.js';

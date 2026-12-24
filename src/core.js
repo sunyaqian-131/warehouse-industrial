@@ -47,31 +47,48 @@ export function kit(name,p={}) {
  }
  function bar(mat,a,b,width=.035,parent=root){const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),d=bv.sub(av),m=box(mat,av.addScaledVector(d,.5).toArray(),[width,d.length(),width],parent);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;}
  function profile(mat,points,length,parent=root){const s=new THREE.Shape();points.forEach(([z,y],i)=>i?s.lineTo(-z,y):s.moveTo(-z,y));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:length,bevelEnabled:false,steps:1});g.rotateY(Math.PI/2);return mesh(g,mat,parent);}
- function frame(length,width,height,parent=root){
+ function frame(length,width,height,parent=root,overview=false){
   const foot=Math.min(.04,height*.1);
+  const footPlateHeight=foot*.46;
+  const legBottom=overview?footPlateHeight:foot+.02;
   const legTop=height-Math.min(.14,height*.28);
   for(const x of[-length/2+.18,length/2-.18])for(const z of[-width/2+.1,width/2-.1]){
-   box('blue',[x,(foot+.02+legTop)/2,z],[.08,legTop-foot-.02,.08],parent);
-   box('steel',[x,foot*.23,z],[.18,foot*.46,.18],parent);
-   cyl('dark',[x,foot*.73,z],.031,foot*.54,'y',parent,8);
-   box('steel',[x,foot+.01,z],[.092,.02,.092],parent);
+   box('blue',[x,(legBottom+legTop)/2,z],[.08,legTop-legBottom,.08],parent);
+   box('steel',[x,footPlateHeight/2,z],[.18,footPlateHeight,.18],parent);
+   if(!overview){
+     cyl('dark',[x,foot*.73,z],.031,foot*.54,'y',parent,8);
+     box('steel',[x,foot+.01,z],[.092,.02,.092],parent);
+   }
   }
-  for(const z of[-width/2,width/2])bevel('blue',[0,height-.1,z],[length,.18,.08],.005,parent);
-  for(const x of[-length/2+.2,length/2-.2])box('blue',[x,.28,0],[.08,.08,width],parent);
+  for(const z of[-width/2,width/2]){
+   if(overview)box('blue',[0,height-.1,z],[length,.18,.08],parent);
+   else bevel('blue',[0,height-.1,z],[length,.18,.08],.005,parent);
+  }
+  const driveX=-length/2+Math.min(.2,length*.25);
+  const braceY=Math.min(.28,height*.48), braceHeight=Math.min(.08,height*.16);
+  for(const x of [driveX,-driveX])box('blue',[x,braceY,0],[.08,braceHeight,width],parent);
   box('blue',[0,height-.098,width/2+.062],[length*.987,.142,.044],parent);
-  box('steel',[0,height-.16,-width/2-.05],[length*.975,.032,.02],parent);
-  for(const x of [-length*.41,length*.41]){
-   box('steel',[x,height-.076,-width/2-.057],[.072,.12,.027],parent);
-   box('dark',[x,height-.045,-width/2-.086],[.052,.065,.039],parent);
-   box('green',[x,height-.035,-width/2-.108],[.024,.014,.006],parent);
+  if(!overview){
+   box('steel',[0,height-.16,-width/2-.05],[length*.975,.032,.02],parent);
+   for(const x of [-length*.41,length*.41]){
+    box('steel',[x,height-.076,-width/2-.057],[.072,.12,.027],parent);
+    box('dark',[x,height-.045,-width/2-.086],[.052,.065,.039],parent);
+    box('green',[x,height-.035,-width/2-.108],[.024,.014,.006],parent);
+   }
   }
-  box('blue',[-length/2+.2,height-.3,width/2+.12],[.26,.24,.25],parent);
-  cyl('dark',[-length/2+.2,height-.3,width/2+.36],.10,.23,'z',parent,12);
-  for(let i=0;i<6;i++){
+  const reducerSize=Math.min(.13,height*.18,length*.22,width*.23);
+  const motorLength=reducerSize*1.25, motorRadius=reducerSize*.37;
+  const driveY=braceY-(braceHeight+reducerSize)/2;
+  const drive=group('Gearmotor',parent,[driveX,driveY,0]);
+  box('dark',[0,0,-motorLength/2],[reducerSize*1.14,reducerSize,reducerSize],drive);
+  cyl('dark',[0,0,reducerSize/2],motorRadius,motorLength,'z',drive,overview?8:12);
+  if(!overview)for(let i=0;i<6;i++){
     const angle=i*Math.PI/3;
-    const rib=box('dark',[-length/2+.2+.1*Math.cos(angle),height-.3+.1*Math.sin(angle),width/2+.36],[.016,.009,.18],parent);
+    const rib=box('dark',[motorRadius*Math.cos(angle),motorRadius*Math.sin(angle),reducerSize/2],
+      [reducerSize*.075,reducerSize*.045,motorLength*.78],drive);
     rib.rotation.z=angle;
   }
+  return drive;
  }
  // 仅合并直接挂在root的静态Mesh；运动Group及其层级保持完整。
  // userData.mergeable 的纯静态叶组（细节件）先烘焙变换展平，再并入父级材质桶。
@@ -104,7 +121,25 @@ export function optimizeStaticTree(root){
  }
  const used=new Set();root.traverse(o=>{if(o.geometry)used.add(o.geometry);});for(const g of new Set(removed))if(!used.has(g))g.dispose();return root;
 }
-export function disposeModel(root){const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)gs.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>ms.add(m));});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());root.removeFromParent();}
+export function disposeModel(root, retain) {
+  const geometries=new Set(), materials=new Set();
+  root.traverse(node=>{
+    if(node.isInstancedMesh)node.dispose();
+    if(node.geometry)geometries.add(node.geometry);
+    if(node.material){
+      for(const material of Array.isArray(node.material)?node.material:[node.material])materials.add(material);
+    }
+  });
+  retain?.traverse?.(node=>{
+    geometries.delete(node.geometry);
+    if(node.material){
+      for(const material of Array.isArray(node.material)?node.material:[node.material])materials.delete(material);
+    }
+  });
+  geometries.forEach(geometry=>geometry.dispose());
+  materials.forEach(material=>material.dispose());
+  root.removeFromParent();
+}
 
 // Batch solid trim in local coordinates. Moving child groups keep their own transforms.
 export function batchSolidTrim(group, unlit=false) {

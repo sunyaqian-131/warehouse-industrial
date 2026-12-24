@@ -21,32 +21,32 @@
   "models": [
     {
       "name": "createBeltConveyor",
-      "meshes": 2,
-      "triangles": 1000,
+      "meshes": 3,
+      "triangles": 992,
       "sizeMetres": [
         3.2119998931884766,
         0.8700000039935112,
-        1.0845800042152405
+        0.9132000207901001
       ]
     },
     {
       "name": "createChainConveyor",
-      "meshes": 22,
-      "triangles": 79784,
+      "meshes": 10,
+      "triangles": 1968,
       "sizeMetres": [
         3.5999999046325684,
-        0.563938944868593,
-        1.415593450665474
+        0.5321700209751725,
+        1.221488356590271
       ]
     },
     {
       "name": "createChainLiftTransfer",
-      "meshes": 16,
-      "triangles": 2952,
+      "meshes": 14,
+      "triangles": 1620,
       "sizeMetres": [
         1.600000023841858,
-        0.8009999955251813,
-        2.1859999895095825
+        0.7999999934986234,
+        1.7239999771118164
       ]
     },
     {
@@ -61,8 +61,8 @@
     },
     {
       "name": "createDoubleDeepRack",
-      "meshes": 4,
-      "triangles": 18788,
+      "meshes": 2,
+      "triangles": 4620,
       "sizeMetres": [
         17.049999237060547,
         17.999999999664723,
@@ -72,21 +72,21 @@
     {
       "name": "createDoubleMastStacker",
       "meshes": 17,
-      "triangles": 9372,
+      "triangles": 1456,
       "sizeMetres": [
         2.950000047683716,
-        18.310050189495087,
-        1.3700000047683716
+        18.202050387859344,
+        1.340000033378601
       ]
     },
     {
       "name": "createDualChainConveyor",
-      "meshes": 22,
-      "triangles": 79784,
+      "meshes": 10,
+      "triangles": 1968,
       "sizeMetres": [
         3.5999999046325684,
-        0.563938944868593,
-        1.415593450665474
+        0.5321700209751725,
+        1.221488356590271
       ]
     },
     {
@@ -151,12 +151,12 @@
     },
     {
       "name": "createLiftTransfer",
-      "meshes": 16,
-      "triangles": 2952,
+      "meshes": 14,
+      "triangles": 1620,
       "sizeMetres": [
         1.600000023841858,
-        0.8009999955251813,
-        2.1859999895095825
+        0.7999999934986234,
+        1.7239999771118164
       ]
     },
     {
@@ -201,12 +201,12 @@
     },
     {
       "name": "createPoweredRollerConveyor",
-      "meshes": 6,
-      "triangles": 4260,
+      "meshes": 4,
+      "triangles": 1160,
       "sizeMetres": [
         3.5999999046325684,
-        0.8009999992504716,
-        2.036000072956085
+        0.800000000949204,
+        1.5740000009536743
       ]
     },
     {
@@ -251,12 +251,12 @@
     },
     {
       "name": "createRollerLiftTransfer",
-      "meshes": 28,
-      "triangles": 44064,
+      "meshes": 16,
+      "triangles": 3472,
       "sizeMetres": [
-        1.6563200110673906,
-        0.8584217394023246,
-        1.8414223968982697
+        1.600000023841858,
+        0.7884000120684505,
+        1.588927984237671
       ]
     },
     {
@@ -282,7 +282,7 @@
     {
       "name": "createSteelPlatform",
       "meshes": 3,
-      "triangles": 3460,
+      "triangles": 1788,
       "sizeMetres": [
         10.549386501312256,
         4.1021560004446656,
@@ -331,8 +331,8 @@
     },
     {
       "name": "createWarehouseScene",
-      "meshes": 284,
-      "triangles": 281255,
+      "meshes": 252,
+      "triangles": 137347,
       "sizeMetres": [
         41.397071838378906,
         18.83000061184168,

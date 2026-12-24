@@ -13,7 +13,7 @@ export function createChainLiftTransfer(options={}) {
   const k=kit('ChainLiftTransfer',p);
   const {root,box,cyl,group}=k;
   const pitch=Math.min(.18,l/8),radius=pitch*.27;
-  const roller=createPoweredRollerConveyor({length:l,width:w,height:h,pitch,radius,speed,compact:true});
+  const roller=createPoweredRollerConveyor({length:l,width:w,height:h,pitch,radius,speed,compact:true,detail:p.detail});
   root.add(roller);
 
   const lift=group('CrossChainLift');

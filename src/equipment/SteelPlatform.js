@@ -4,6 +4,7 @@ import {spec, positive} from '../parameters.js';
 /** 工业钢平台。栏杆和面板接头按实体构件边界建模。 */
 export function createSteelPlatform(options = {}) {
   const parameters = spec('platform', options);
+  const overview = parameters.detail !== 'full';
   positive(parameters, ['width', 'depth', 'height', 'guardHeight', 'stairRun', 'stairWidth']);
   const {width, depth, height, guardHeight, stairRun, stairWidth} = parameters;
   if (stairWidth >= depth) throw Error('楼梯宽度需小于平台深度');
@@ -25,7 +26,7 @@ export function createSteelPlatform(options = {}) {
   for (const z of [-halfDepth + zInset, halfDepth - zInset]) {
     for (const x of [-halfWidth + xInset, halfWidth - xInset]) {
       box('blue', [x, baseThickness + columnHeight / 2, z], [.18, columnHeight, .18]);
-      for(const dx of [-.142,.142]) for(const dz of [-.142,.142]){
+      if (!overview) for(const dx of [-.142,.142]) for(const dz of [-.142,.142]){
         cyl('steel',[x+dx,baseThickness+.016,z+dz],.022,.032);
       }
       box('blue',[x,beamBottom-.019,z],[.30,.038,.28]);
@@ -91,7 +92,7 @@ export function createSteelPlatform(options = {}) {
   const treadThickness = Math.min(.045, height / stepCount * .65);
   for (let i = 0; i < stepCount; i++) {
     const top = (i + 1) * height / stepCount;
-    for(const offset of [.12,.22,.32]){
+    if (!overview) for(const offset of [.12,.22,.32]){
       box('yellow',[stairStart+(i+offset)*stairRun/stepCount,top+.0015,0],[stairRun/stepCount*.055,.003,stairWidth*.93]);
     }
     box('steel', [stairStart + (i + .5) * stairRun / stepCount, top - treadThickness / 2, 0], [stairRun / stepCount, treadThickness, stairWidth]);
@@ -109,7 +110,7 @@ export function createSteelPlatform(options = {}) {
     }
   }
   // Diamond tread fades at distance so the deck stays legible in the full scene.
-  materials.steel.onBeforeCompile=shader=>{
+  if (!overview) materials.steel.onBeforeCompile=shader=>{
     shader.uniforms.deckY={value:height};
     shader.vertexShader='varying vec3 deckPoint;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\n deckPoint=position;');
