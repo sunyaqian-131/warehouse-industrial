@@ -20,6 +20,16 @@
   ],
   "models": [
     {
+      "name": "createAgvRollerDock",
+      "meshes": 11,
+      "triangles": 4788,
+      "sizeMetres": [
+        1.406000018119812,
+        2.178500067209825,
+        2.000999927520752
+      ]
+    },
+    {
       "name": "createBeltConveyor",
       "meshes": 3,
       "triangles": 992,
@@ -351,12 +361,12 @@
     },
     {
       "name": "createWarehouseScene",
-      "meshes": 291,
-      "triangles": 152015,
+      "meshes": 300,
+      "triangles": 156803,
       "sizeMetres": [
         41.397071838378906,
         18.83000061184168,
-        26.199739456176758
+        26.965740203857422
       ]
     }
   ]

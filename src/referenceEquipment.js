@@ -22,9 +22,11 @@ import { createHeliForklift } from "./equipment/HeliForklift.js";
 
 import { createUnderRideForkAgv } from "./equipment/UnderRideForkAgv.js";
 
+import { createAgvRollerDock } from "./equipment/AgvRollerDock.js";
+
 export const referenceEquipment = [
-  ["under-ride-fork-agv", "潜伏叉取 AGV", createUnderRideForkAgv, "vehicles"],
-  ["heli-forklift", "合力平衡重式叉车", createHeliForklift, "vehicles"],
+  ["agv-roller-dock", "AGV 升降接驳机（牙叉式辊道）", createAgvRollerDock, "conveyors"],
+  ["heli-forklift", "平衡重式叉车", createHeliForklift, "vehicles"],
   ["reach-agv", "前移式无人叉车", createReachAgv, "vehicles"],
   ["haitian-stacker-agv", "海天堆高式无人叉车", createHaitianStackerAgv, "vehicles"],
   ["stacker-agv", "堆高式无人叉车", createStackerAgv, "vehicles"],
@@ -34,9 +36,10 @@ export const referenceEquipment = [
   ["goods-lift", "提升机（带护栏）", createGoodsLift, "stacking"],
   ["reciprocating-lift", "往复提升机", createReciprocatingLift, "stacking"],
   ["under-ride-agv", "潜伏式 AGV", createUnderRideAgv, "vehicles"],
-  ["under-ride-amr", "潜伏式 AMR", createUnderRideAmr, "vehicles"],
   ["lift-agv", "顶升式 AGV", createLiftAgv, "vehicles"],
   ["heavy-agv", "25 吨重载 AGV", createHeavyDutyAgv, "vehicles"],
+  ["under-ride-fork-agv", "潜伏叉取 AGV", createUnderRideForkAgv, "vehicles"],
+  ["under-ride-amr", "潜伏式 AMR", createUnderRideAmr, "vehicles"],
   ["pallet-shuttle", "两向穿梭车", createPalletShuttle, "shuttles"],
   ["four-way-shuttle", "四向穿梭车", createFourWayShuttle, "shuttles"],
   ["rgv", "轨道导引车 RGV", createRailGuidedVehicle, "shuttles"],
@@ -48,6 +51,7 @@ export const referenceEquipment = [
   create,
   category,
   ...(id === "roller-agv" ? { triangleLimit: 6000, meshLimit: 18, drawLimit: 18 } : {}),
+  ...(id === "agv-roller-dock" ? { triangleLimit: 5600, meshLimit: 16, drawLimit: 16 } : {}),
   ...(id === "heli-forklift" ? { triangleLimit: 9000, meshLimit: 25, drawLimit: 25 } : {}),
   ...(id === "haitian-stacker-agv" ? { triangleLimit: 4500, meshLimit: 19, drawLimit: 19 } : {}),
   ...(id === "stacker-agv" ? { triangleLimit: 3600, meshLimit: 20, drawLimit: 20 } : {}),

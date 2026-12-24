@@ -5,7 +5,7 @@ import {referenceEquipment} from './referenceEquipment.js';
 const factories = new Map(referenceEquipment.map(({id,create})=>[id,create]));
 const plans = [
   {id:'handling',label:'输送与轨道导引车',direction:[.58,.90,-1.6],rows:[
-    ['belt-conveyor','rgv'],
+    ['belt-conveyor','rgv','agv-roller-dock'],
   ]},
   {id:'vehicles',label:'AGV',direction:[.45,.99,-1.6],rows:[
     ['heavy-agv','under-ride-agv','lift-agv','pallet-truck-agv','under-ride-amr','roller-agv','stacker-agv','reach-agv','haitian-stacker-agv'],

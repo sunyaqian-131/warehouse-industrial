@@ -20,6 +20,7 @@ export {createRollerLiftTransfer} from './equipment/RollerLiftTransfer.js';
 export {createChainConveyor} from './equipment/ChainConveyor.js';
 export {createToteRobot} from './equipment/ToteRobot.js';
 export {createBeltConveyor} from './equipment/BeltConveyor.js';
+export {createAgvRollerDock} from './equipment/AgvRollerDock.js';
 export {createUnderRideForkAgv} from './equipment/UnderRideForkAgv.js';
 export {createUnderRideAgv} from './equipment/UnderRideAgv.js';
 export {createFourWayShuttle} from './equipment/FourWayShuttle.js';
